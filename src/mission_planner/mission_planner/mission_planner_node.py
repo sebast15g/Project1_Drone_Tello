@@ -40,61 +40,50 @@ def wrap_deg(err):
 
 class MissionPlannerNode(Node):
     """
-    Mantiene contrato/robustez:
-      - Hold de altura (PD) en Z durante traslación
-      - Compensación lateral con vgy
-      - Hold de rumbo (yaw) suave
-      - Perfil segmentado + rampas
-      - Tolerancias de enlace / batería / cooldown
-    Cambios de plan de vuelo:
-      - Tras takeoff, bajar hasta ~target_height y esperar 5 s
-      - Avanzar 50 cm y esperar 5 s
-      - Girar 180° (P) y avanzar 50 cm
-      - Esperar 5 s y aterrizar
+    Secuencia fija con takeoff, ajuste de altura, avance, giro, avance final y aterrizaje.
+    Durante los traslados mantiene retencion de altura, control lateral y sujecion de yaw.
     """
 
     def __init__(self):
         super().__init__("mission_planner")
 
-        # ====== Parámetros generales ======
+        # ====== Parametros de trayectoria ======
         self.declare_parameter("target_height_m", 0.40)
-        self.declare_parameter("pause_s", 8.0)       # se mantiene; NO se usa para las pausas de 5 s
-        self.declare_parameter("forward_cm", 40)     # 50 cm adelante según requerimiento
-        self.declare_parameter("back_cm", 0)         # no se usa en este plan
+        self.declare_parameter("forward_cm", 40)
 
-        # ====== Movimiento base (suave) ======
-        self.declare_parameter("move_speed_mps", 0.18)     # para calcular duración
-        self.declare_parameter("move_rc_scalar_xy", 0.20)  # 20% RC en X
+        # ====== Movimiento base ======
+        self.declare_parameter("move_speed_mps", 0.18)     # velocidad de referencia para cronometria
+        self.declare_parameter("move_rc_scalar_xy", 0.20)  # proporcion de stick en eje x
         self.declare_parameter("pub_hz", 50.0)
         self.declare_parameter("ramp_prelude_s", 0.80)
-        self.declare_parameter("segments", 2)              # dividir cada desplazamiento en N segmentos
-        
-        self.declare_parameter("yaw_rc_min", 0.10)           # %RC mínimo para vencer deadband
-        self.declare_parameter("yaw_slow_band_deg", 25.0)    # banda para suavizar al acercar
-        self.declare_parameter("yaw_timeout_s", 20.0)        # timeout por si todo falla
+        self.declare_parameter("segments", 2)              # numero de fragmentos por desplazamiento
 
-        # Trim opcional por deriva sistemática en X (+ adelante)
+        self.declare_parameter("yaw_rc_min", 0.10)           # stick minimo para romper zona muerta
+        self.declare_parameter("yaw_slow_band_deg", 25.0)    # rango para atenuar el comando
+        self.declare_parameter("yaw_timeout_s", 20.0)        # limite maximo del giro
+
+        # Trim opcional por deriva sistematica en x
         self.declare_parameter("rc_xy_trim_x", 0.00)
 
-        # ====== Vertical (mantener hold, pero sin "convergencia estricta") ======
+        # ====== Control de altura ======
         self.declare_parameter("alt_tolerance_m", 0.02)
         self.declare_parameter("alt_slow_band_m", 0.15)
         self.declare_parameter("rc_z_fast", 0.10)
         self.declare_parameter("rc_z_slow", 0.05)
         self.declare_parameter("vgz_abs_max_cms", 2.0)
         self.declare_parameter("stability_window_s", 2.0)
-        self.declare_parameter("alt_convergence_timeout_s", 25.0)  # se deja por compatibilidad
+        self.declare_parameter("alt_convergence_timeout_s", 25.0)  # reservado para compatibilidad
         self.declare_parameter("settle_after_takeoff_s", 2.0)
-        self.declare_parameter("descend_timeout_s", 6.0)           # NUEVO: tiempo máx para bajar a target
+        self.declare_parameter("descend_timeout_s", 6.0)           # limite para el ajuste inicial
 
-        # ====== Hold durante traslación ======
-        self.declare_parameter("z_hold_kp_per_m", 0.30)         # %RC por m de error
-        self.declare_parameter("z_hold_kd_per_mps", 0.20)        # %RC por m/s (vgz en cm/s)
-        self.declare_parameter("z_hold_rc_max", 0.12)            # límite absoluto de RC en Z
-        self.declare_parameter("y_damp_ky_per_cms", 0.004)       # %RC por cm/s
-        self.declare_parameter("rc_y_max", 0.10)                 # límite en Y
-        self.declare_parameter("yaw_hold_kp_per_deg", 0.035)      # %RC por grado
-        self.declare_parameter("rc_yaw_max", 0.4)               # límite yaw
+        # ====== Hold durante traslados ======
+        self.declare_parameter("z_hold_kp_per_m", 0.30)         # rc porcentual por metro de error
+        self.declare_parameter("z_hold_kd_per_mps", 0.20)        # rc porcentual por metro por segundo
+        self.declare_parameter("z_hold_rc_max", 0.12)            # tope absoluto en eje z
+        self.declare_parameter("y_damp_ky_per_cms", 0.004)       # factor para frenar deriva lateral
+        self.declare_parameter("rc_y_max", 0.10)                 # tope lateral
+        self.declare_parameter("yaw_hold_kp_per_deg", 0.035)      # rc porcentual por grado
+        self.declare_parameter("rc_yaw_max", 0.4)               # tope de yaw
 
         # ====== Robustez ======
         self.declare_parameter("autoland_on_shutdown", True)
@@ -117,9 +106,7 @@ class MissionPlannerNode(Node):
         # ====== Valores ======
         gp = self.get_parameter
         self.target_height = float(gp("target_height_m").value)
-        self.pause_s = float(gp("pause_s").value)
         self.forward_cm = int(gp("forward_cm").value)
-        self.back_cm = int(gp("back_cm").value)
 
         self.move_speed = max(0.05, float(gp("move_speed_mps").value))
         self.rc_xy = max(0.03, min(1.0, float(gp("move_rc_scalar_xy").value)))
@@ -179,7 +166,7 @@ class MissionPlannerNode(Node):
         self._last_land_t = 0.0
         self._in_air = False
 
-        # ====== Pubs/Subs/Servicios ======
+        # ====== Interfaces ros ======
         latched_qos = QoSProfile(
             reliability=ReliabilityPolicy.RELIABLE,
             history=HistoryPolicy.KEEP_LAST,
@@ -207,7 +194,7 @@ class MissionPlannerNode(Node):
         self.create_timer(1.0, self._check_start_conditions)
         rclpy.get_default_context().on_shutdown(self._on_shutdown)
 
-    # ====== Callbacks ======
+    # ====== Funciones de callback ======
     def _on_connection(self, msg: Bool):
         self._connected_raw = bool(msg.data)
         if self._connected_raw:
@@ -283,52 +270,52 @@ class MissionPlannerNode(Node):
             self._publish_status("idle_blocked_error")
             self._last_abort_t = time.time()
 
-    # ====== Misión ======
+    # ====== Secuencia de vuelo ======
     def _start_mission_thread(self):
         self._mission_active = True
         threading.Thread(target=self._mission_sequence, daemon=True).start()
 
     def _mission_sequence(self):
         try:
-            # Warmup SDK
+            # Preparar sdk
             self._call_and_wait(self.cli_sdk_command, timeout=4.0)
 
-            # Takeoff con reintentos
+            # Despegue con reintentos
             self._publish_status("takeoff")
             ok = False
             for i in range(1 + self.takeoff_retries):
                 if self._call_and_wait(self.cli_takeoff):
                     ok = True; break
-                self.get_logger().warn(f"[mission_planner] takeoff intento {i+1} falló; reintentando…")
+                self.get_logger().warn(f"[mission_planner] takeoff intento {i+1} fallo reintentando")
                 time.sleep(self.takeoff_retry_delay_s)
             if not ok:
                 self._abort("takeoff_failed"); return
             self._in_air = True
 
-            # Dejar que termine el tirón de takeoff
+            # Ventana para amortiguar el tiron de despegue
             self._send_stop_for(self.settle_after_takeoff_s)
 
-            # === BAJAR hasta ~target_height si quedó por encima + esperar 5s ===
+            # === Descenso hasta altura objetivo y espera de cinco segundos ===
             self._publish_status(f"descend_to_{int(self.target_height*100)}cm")
             self._descend_to_target_simple()
             self._pause_for(5.0, "hold_after_descend")
 
-            # === Avanzar forward_cm (50 cm por defecto) y esperar 5s ===
+            # === Avance frontal y espera de cinco segundos ===
             if not self._move_x_with_holds(self.forward_cm, label="forward"):
                 self._abort("forward_failed"); return
             self._pause_for(5.0, "pause_after_forward")
 
-            # === Girar 180° (P) ===
+            # === Giro de ciento ochenta grados ===
             self._publish_status("yaw_180")
             if not self._turn_yaw_deg(180.0, timeout_s=8.0, tol_deg=5.0):
-                self.get_logger().warn("[mission_planner] yaw 180° no entró en tolerancia; continuo")
+                self.get_logger().warn("[mission_planner] yaw 180 no entro en tolerancia continuo")
 
-            # === Avanzar forward_cm (regreso aprox.) y esperar 5s ===
+            # === Avance frontal de retorno y espera de cinco segundos ===
             if not self._move_x_with_holds(self.forward_cm, label="forward_return"):
                 self._abort("forward_return_failed"); return
             self._pause_for(5.0, "pause_before_land")
 
-            # Land
+            # Aterrizaje
             self._publish_status("landing")
             self._land_with_retries()
             self._publish_status("completed")
@@ -339,11 +326,11 @@ class MissionPlannerNode(Node):
             if self._height_m < 0.2:
                 self._in_air = False
 
-    # ====== Descenso simple a target (sin PD estricto ni warnings) ======
+    # ====== Descenso simple a target ======
     def _descend_to_target_simple(self):
         """
-        Tras el despegue brusco del Tello, si quedó por encima del target,
-        baja suavemente hasta acercarse, con timeout. Si quedó por debajo, no sube.
+        Tras el despegue brusco del Tello, si quedo por encima del target,
+        baja hasta aproximarse con un timeout. Si quedo por debajo no corrige.
         """
         dt = 1.0 / self.pub_hz
         t_end = time.time() + self.descend_timeout_s
@@ -354,7 +341,7 @@ class MissionPlannerNode(Node):
                 return
             err = self.target_height - self._height_m
             if err >= -self.alt_tol:
-                break  # ya en/por debajo del objetivo o dentro de tolerancia
+                break  # objetivo alcanzado o por debajo
             t = Twist()
             t.linear.z = -rc_down
             if self.rc_xy_trim_x != 0.0:
@@ -364,7 +351,7 @@ class MissionPlannerNode(Node):
 
         self._send_stop_for(0.3)
 
-    # ====== Giro en yaw por Δ (control P con saturación y timeout) ======
+    # ====== Giro en yaw por delta ======
     def _turn_yaw_deg(self, delta_deg: float, timeout_s: float = None, tol_deg: float = 5.0) -> bool:
         dt = 1.0 / self.pub_hz
         start_yaw = self._yaw_deg
@@ -384,33 +371,33 @@ class MissionPlannerNode(Node):
                 ok = True
                 break
 
-            # P + rampa cerca del objetivo
+            # control proporcional con rampa cerca del objetivo
             rc_yaw = self.yaw_kp * err
             if abs(err) < self.yaw_slow_band_deg:
                 scale = max(0.3, abs(err) / self.yaw_slow_band_deg)  # 0.3..1.0
                 rc_yaw *= scale
 
-            # mínimo para vencer deadband
+            # nivel minimo para romper zona muerta
             mag = abs(rc_yaw)
             if mag > 0.0:
                 mag = max(mag, self.yaw_rc_min)
             rc_yaw = math.copysign(mag, rc_yaw)
 
-            # saturación
+            # saturacion
             rc_yaw = clamp(rc_yaw, -self.rc_yaw_max, self.rc_yaw_max)
 
-            # mandar comando
+            # publicar comando
             tw = Twist()
             tw.angular.z = rc_yaw
             self.pub_cmd_vel.publish(tw)
             time.sleep(dt)
 
-            # progreso detectado?
+            # confirma que el giro progresa
             if abs(wrap_deg(self._yaw_deg - last_yaw)) >= 1.0:
                 last_progress_t = time.time()
                 last_yaw = self._yaw_deg
             elif (time.time() - last_progress_t) > 0.7:
-                # pequeño "bump" si está estancado
+                # refuerzo corto si no hay avance
                 bump = 0.03
                 rc_yaw_bumped = clamp(abs(rc_yaw) + bump, 0.0, self.rc_yaw_max)
                 tw = Twist()
@@ -424,7 +411,7 @@ class MissionPlannerNode(Node):
 
 
 
-    # ====== Movimiento X con hold de Z/Y/yaw ======
+    # ====== Movimiento en eje x con controles z y yaw ======
     def _move_x_with_holds(self, cm: int, label: str, sign: int = +1) -> bool:
         if cm <= 0:
             return True
@@ -434,20 +421,20 @@ class MissionPlannerNode(Node):
         self._publish_status(f"{label}_{cm}")
         self.get_logger().info(f"[mission_planner] {label}_{cm} {dist_m:.2f} m @ ~{self.move_speed:.2f} m/s ({total_duration:.2f}s) rc={self.rc_xy:.2f}")
 
-        # STOP previo
+        # Detener antes de aplicar avance
         self._send_stop_for(0.25)
 
-        # rampa previa
+        # Rampa previa
         if self.ramp_prelude_s > 0.0:
             pre = Twist()
             pre.linear.x = self.rc_xy * sign * 0.6 + self.rc_xy_trim_x
             self._publish_rc_for_with_holds(pre, self.ramp_prelude_s, use_yaw_hold=True)
 
-        # dividir en segmentos para dar tiempo a estabilizar
+        # Dividir en segmentos para estabilizar
         segs = max(1, self.segments)
         seg_duration = total_duration / segs
         for _ in range(segs):
-            # capturar yaw de referencia al comienzo de cada segmento
+            # Capturar yaw de referencia al inicio de cada segmento
             yaw_ref = self._yaw_deg
             cmd = Twist()
             cmd.linear.x = self.rc_xy * sign + self.rc_xy_trim_x
@@ -455,10 +442,10 @@ class MissionPlannerNode(Node):
             if not ok:
                 self._send_stop_for(0.25)
                 return False
-            # micro-pausa/stop entre segmentos
+            # Micro pausa entre segmentos
             self._send_stop_for(0.15)
 
-        # STOP final
+        # Detener al terminar el avance
         self._send_stop_for(0.25)
         return True
 
@@ -475,22 +462,22 @@ class MissionPlannerNode(Node):
                 return False
 
             t = Twist()
-            # base X
+            # Base en eje x
             t.linear.x = base_twist.linear.x
 
-            # ---- Hold de altura (Z) ----
+            # ---- Control de altura Z ----
             if use_alt_hold:
                 h_err = (self.target_height - self._height_m)             # m
                 v_mps = self._vgz_cms / 100.0                             # m/s
                 rc_z = self.z_kp * h_err + self.z_kd * (-v_mps)
                 t.linear.z = clamp(rc_z, -self.z_rc_max, self.z_rc_max)
 
-            # ---- Antiderrape en Y (por velocidad lateral) ----
+            # ---- Compensacion lateral por velocidad ----
             if use_y_damp:
                 rc_y = - self.y_ky * self._vgy_cms
                 t.linear.y = clamp(rc_y, -self.rc_y_max, self.rc_y_max)
 
-            # ---- Hold de yaw (rumbo) ----
+            # ---- Control de yaw ----
             if use_yaw_hold and yaw_ref is not None:
                 err_deg = wrap_deg(yaw_ref - self._yaw_deg)
                 rc_yaw = self.yaw_kp * err_deg
@@ -520,13 +507,6 @@ class MissionPlannerNode(Node):
             self.get_logger().warn(f"Error llamando servicio {client}: {e}")
             return False
 
-    def _pause(self, msg="pause"):
-        self.get_logger().info(f"[mission_planner] {msg} {self.pause_s:.1f}s...")
-        for _ in range(int(self.pause_s * 10)):
-            if self._check_abort_flags():
-                return
-            time.sleep(0.1)
-
     def _pause_for(self, seconds: float, msg="pause"):
         self.get_logger().info(f"[mission_planner] {msg} {seconds:.1f}s...")
         end = time.time() + max(0.0, seconds)
@@ -544,17 +524,14 @@ class MissionPlannerNode(Node):
 
     def _abort(self, reason: str):
         self._publish_status(f"aborted_{reason}")
-        self.get_logger().warn(f"[mission_planner] Misión abortada: {reason}")
+        self.get_logger().warn(f"[mission_planner] Mision abortada: {reason}")
         if self.land_on_abort and self._in_air:
-            self.get_logger().warn("[mission_planner] abort: aterrizaje de cortesía…")
+            self.get_logger().warn("[mission_planner] abort: aterrizaje de cortesia")
             landed = self._land_with_retries()
             if not landed:
                 threading.Thread(target=self._land_when_link_returns, daemon=True).start()
         self._mission_active = False
         self._last_abort_t = time.time()
-
-    def _publish_rc_for(self, twist: Twist, seconds: float) -> bool:
-        return self._publish_rc_for_with_holds(twist, seconds)
 
     def _send_stop(self):
         self.pub_cmd_vel.publish(Twist())
@@ -573,10 +550,10 @@ class MissionPlannerNode(Node):
         for i in range(1 + self.land_retries):
             if self._call_and_wait(self.cli_land, timeout=6.0):
                 ok = True; break
-            self.get_logger().warn(f"[mission_planner] land intento {i+1}/{1+self.land_retries} falló; reintentando…")
+            self.get_logger().warn(f"[mission_planner] land intento {i+1}/{1+self.land_retries} fallo reintentando")
             time.sleep(self.land_retry_delay_s)
         if not ok and self.use_emergency_as_last_resort and self.cli_emergency:
-            self.get_logger().error("[mission_planner] land falló; usando EMERGENCY")
+            self.get_logger().error("[mission_planner] land fallo usando EMERGENCY")
             try: self._call_and_wait(self.cli_emergency, timeout=3.0)
             except Exception: pass
         self._last_land_t = time.time()
@@ -586,16 +563,16 @@ class MissionPlannerNode(Node):
         deadline = time.time() + 15.0
         while time.time() < deadline:
             if self._is_connected():
-                self.get_logger().warn("[mission_planner] link volvió: intentando aterrizar…")
+                self.get_logger().warn("[mission_planner] link volvio intentando aterrizar")
                 self._land_with_retries()
                 return
             time.sleep(0.2)
 
-    # ====== Shutdown ======
+    # ====== Cierre ======
     def _on_shutdown(self):
         try:
             if not self.autoland_on_shutdown: return
-            self.get_logger().warn("[mission_planner] shutdown: ATERRIZAJE FORZADO…")
+            self.get_logger().warn("[mission_planner] shutdown: ATERRIZAJE FORZADO...")
             self._land_with_retries()
         except Exception:
             pass
@@ -612,7 +589,7 @@ def main():
     finally:
         try:
             if node.autoland_on_shutdown:
-                node.get_logger().warn("[mission_planner] finalización: ATERRIZAJE FORZADO (finalmente)…")
+                node.get_logger().warn("[mission_planner] finalizacion: ATERRIZAJE FORZADO finalmente")
                 node._land_with_retries()
         except Exception:
             pass

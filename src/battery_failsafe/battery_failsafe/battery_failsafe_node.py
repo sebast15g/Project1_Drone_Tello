@@ -22,52 +22,33 @@ def sensor_qos(depth=10, reliable=False):
 
 
 class BatteryFailsafeNode(Node):
-    """
-    Nodo 4: battery_failsafe
-    - Suscribe:
-        /tello/battery (UInt8 por defecto; Int32 opcional)
-        /tello/connection_status (Bool)
-        /mission/status (String) [opcional]
-    - Publica:
-        /battery/critical (Bool)
-        /battery_failsafe/status (String)
-    - Servicios:
-        Provisto: /battery_failsafe/ok_to_takeoff (Trigger)
-        Cliente:  /tello/stream/set (SetBool) [preferido]
-                  /tello/stream_off (Trigger) [fallback]
-                  /tello/land (Trigger)
-    """
-
     def __init__(self):
         super().__init__("battery_failsafe_node")
 
-        # ---------- Parámetros ----------
+        # parametros base para vigilar bateria y conexion
         self.declare_parameter("battery_topic", "/tello/battery")
-        self.declare_parameter("battery_type", "uint8")  # "uint8" | "int32"
+        self.declare_parameter("battery_type", "uint8")
         self.declare_parameter("conn_topic", "/tello/connection_status")
-        self.declare_parameter("mission_topic", "/mission/status")
-
         self.declare_parameter("pub_critical_topic", "/battery/critical")
         self.declare_parameter("pub_status_topic", "/battery_failsafe/status")
 
-        self.declare_parameter("warn_threshold", 50)       # %
-        self.declare_parameter("critical_threshold", 30)   # %
-        self.declare_parameter("min_pct_for_takeoff", 30)  # %
+        # umbrales y ritmos de publicacion
+        self.declare_parameter("warn_threshold", 50)
+        self.declare_parameter("critical_threshold", 30)
+        self.declare_parameter("min_pct_for_takeoff", 30)
         self.declare_parameter("require_connection", True)
-        self.declare_parameter("min_interval_s", 0.5)      # anti-spam publicaciones
+        self.declare_parameter("min_interval_s", 0.5)
         self.declare_parameter("grace_sec_before_land", 0.0)
 
-        # Servicios Driver
-        self.declare_parameter("srv_stream_set", "/tello/stream/set")      # SetBool
-        self.declare_parameter("srv_stream_off_fallback", "/tello/stream_off")  # Trigger
-        self.declare_parameter("srv_land", "/tello/land")                  # Trigger
+        # servicios que controla en modo failsafe
+        self.declare_parameter("srv_stream_set", "/tello/stream/set")
+        self.declare_parameter("srv_stream_off_fallback", "/tello/stream_off")
+        self.declare_parameter("srv_land", "/tello/land")
 
-        # ---------- Leer valores ----------
+        # leer parametros de trabajo
         battery_topic = self.get_parameter("battery_topic").get_parameter_value().string_value
         battery_type = self.get_parameter("battery_type").get_parameter_value().string_value.strip().lower()
         conn_topic = self.get_parameter("conn_topic").get_parameter_value().string_value
-        mission_topic = self.get_parameter("mission_topic").get_parameter_value().string_value
-
         pub_critical_topic = self.get_parameter("pub_critical_topic").get_parameter_value().string_value
         pub_status_topic = self.get_parameter("pub_status_topic").get_parameter_value().string_value
 
@@ -82,17 +63,17 @@ class BatteryFailsafeNode(Node):
         self.srv_stream_off_fb = self.get_parameter("srv_stream_off_fallback").get_parameter_value().string_value
         self.srv_land_name = self.get_parameter("srv_land").get_parameter_value().string_value
 
-        # ---------- Estado ----------
+        # estado interno con memoria de bateria y banderas
         self._battery_pct = None
         self._connected = False
-        self._mission_status = "unknown"
-
         self._critical_state = False
         self._landing_requested = False
-        self._last_pub_status_t = self.get_clock().now()
-        self._last_pub_critical_t = self.get_clock().now()
+        now = self.get_clock().now()
+        interval = Duration(seconds=self.min_interval_s)
+        self._last_pub_status_t = now - interval
+        self._last_pub_critical_t = now - interval
 
-        # ---------- Publishers ----------
+        # publicaciones latched para que los nuevos nodos reciban estado actual
         latched_qos = QoSProfile(
             reliability=ReliabilityPolicy.RELIABLE,
             history=HistoryPolicy.KEEP_LAST,
@@ -102,27 +83,21 @@ class BatteryFailsafeNode(Node):
         self.pub_critical = self.create_publisher(Bool, pub_critical_topic, latched_qos)
         self.pub_status = self.create_publisher(String, pub_status_topic, latched_qos)
 
-        # ---------- Subscribers ----------
+        # suscripcion de bateria en el tipo configurado
         if battery_type == "int32":
             self.create_subscription(Int32, battery_topic, self._on_battery_int32, sensor_qos(depth=10))
         else:
             self.create_subscription(UInt8, battery_topic, self._on_battery_uint8, sensor_qos(depth=10))
 
-        # connection_status lo queremos fiable
+        # conexion con qos fiable para detectar cortes
         self.create_subscription(Bool, conn_topic, self._on_connection, sensor_qos(depth=10, reliable=True))
 
-        # /mission/status es opcional
-        try:
-            self.create_subscription(String, mission_topic, self._on_mission, sensor_qos(depth=10))
-        except Exception:
-            pass
-
-        # ---------- Clientes de servicio ----------
+        # clientes hacia driver para cortar stream y aterrizar
         self.cli_stream_set = self.create_client(SetBool, self.srv_stream_set_name)
         self.cli_stream_off_fb = self.create_client(Trigger, self.srv_stream_off_fb)
         self.cli_land = self.create_client(Trigger, self.srv_land_name)
 
-        # ---------- Servicio provisto ----------
+        # servicio que autoriza despegues segun bateria
         self.srv_ok_to_takeoff = self.create_service(Trigger, "/battery_failsafe/ok_to_takeoff", self._srv_ok_to_takeoff)
 
         self.get_logger().info(
@@ -132,7 +107,7 @@ class BatteryFailsafeNode(Node):
             f"stream_off_fb={self.srv_stream_off_fb}, land={self.srv_land_name}"
         )
 
-        # Estado inicial
+        # publicar estado inicial estable
         self._publish_status("ok")
         self._publish_critical(False)
 
@@ -152,36 +127,33 @@ class BatteryFailsafeNode(Node):
         if not self._connected:
             self._publish_status("disconnected")
 
-    def _on_mission(self, msg: String):
-        self._mission_status = (msg.data or "").strip() or "unknown"
-
-    # ---------- Servicio: ok_to_takeoff ----------
+    # validacion de servicio de despegue
     def _srv_ok_to_takeoff(self, _req, _resp):
         res = Trigger.Response()
         if self.require_conn and not self._connected:
             res.success = False
-            res.message = "No conectado"
+            res.message = "no conectado"
             return res
         if self._battery_pct is None:
             res.success = False
-            res.message = "Sin lectura de batería"
+            res.message = "sin lectura de bateria"
             return res
         if self._battery_pct < self.min_takeoff:
             res.success = False
-            res.message = f"Batería {self._battery_pct}% < mínimo {self.min_takeoff}%"
+            res.message = f"bateria {self._battery_pct}% < minimo {self.min_takeoff}%"
             return res
         res.success = True
-        res.message = f"OK para despegar (batería {self._battery_pct}%)"
+        res.message = f"ok para despegar bateria {self._battery_pct}%"
         return res
 
-    # ---------- Lógica principal ----------
+    # logica central de evaluacion de bateria
     def _evaluate(self):
         if self._battery_pct is None:
             return
         if self.require_conn and not self._connected:
             return
 
-        # Estado CRITICAL
+        # nivel critico inicia aterrizaje
         if self._battery_pct <= self.crit_th:
             if not self._critical_state:
                 self._critical_state = True
@@ -189,24 +161,24 @@ class BatteryFailsafeNode(Node):
                 self._publish_status(f"critical_{self.crit_th}")
                 self._start_landing_sequence()
             else:
-                # mantener marcadores
+                # repetir marca para nodos nuevos
                 self._publish_critical(True)
             return
 
-        # Estado WARN
+        # nivel de aviso mantiene vuelo sin aterrizar
         if self._battery_pct <= self.warn_th:
             self._critical_state = False
             self._publish_critical(False)
             self._publish_status(f"warn_{self.warn_th}")
             return
 
-        # Estado OK
+        # nivel seguro libera la bandera de aterrizaje
         self._critical_state = False
         self._landing_requested = False
         self._publish_critical(False)
         self._publish_status("ok")
 
-    # ---------- Publicaciones con anti-spam ----------
+    # control de envio de mensajes de estado
     def _publish_status(self, text: str):
         now = self.get_clock().now()
         if (now - self._last_pub_status_t) < Duration(seconds=self.min_interval_s):
@@ -220,32 +192,28 @@ class BatteryFailsafeNode(Node):
             self._last_pub_critical_t = now
             self.pub_critical.publish(Bool(data=state))
 
-    # ---------- Secuencia de aterrizaje ----------
+    # secuencia asincrona para aterrizar
     def _start_landing_sequence(self):
         if self._landing_requested:
             return
         self._landing_requested = True
 
-        # Hilo para no bloquear callbacks
+        # usar hilo para evitar bloqueos de callback
         threading.Thread(target=self._landing_thread, daemon=True).start()
 
     def _landing_thread(self):
-        # 1) Apagar stream real (preferido: /tello/stream/set False)
+        # apagar stream y aterrizar sin bloquear hilos ros
         if not self._call_stream_set(False):
-            # fallback: /tello/stream_off (Trigger)
             self._call_stream_off_fallback()
 
-        # 2) Grace opcional
         if self.grace_before_land > 0:
             time.sleep(self.grace_before_land)
 
-        # 3) Pedir land
         self._call_land()
 
-        # 4) Marcar estado
         self._publish_status(f"critical_{self.crit_th}_landing")
 
-    # ---------- Helpers de servicios ----------
+    # helpers para clientes de servicio
     def _call_stream_set(self, enable: bool) -> bool:
         try:
             if not self.cli_stream_set.service_is_ready():
@@ -261,9 +229,7 @@ class BatteryFailsafeNode(Node):
             def _done(f):
                 try:
                     res = f.result()
-                    self.get_logger().info(
-                        f"stream_set({enable}) -> success={res.success} msg='{res.message}'"
-                    )
+                    self.get_logger().info(f"stream_set({enable}) -> success={res.success} msg='{res.message}'")
                 except Exception as e:
                     self.get_logger().warn(f"stream_set({enable}) error en callback: {e}")
 

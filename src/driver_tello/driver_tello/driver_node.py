@@ -14,24 +14,14 @@ from rclpy.duration import Duration
 
 from std_msgs.msg import String, UInt8, Int32, Bool
 from geometry_msgs.msg import Vector3, Twist
-from sensor_msgs.msg import Image, CompressedImage
+from sensor_msgs.msg import CompressedImage
 from std_srvs.srv import Trigger, SetBool
 
-from cv_bridge import CvBridge
 import cv2
 import threading
 import time
 import numpy as np
 import queue
-
-# TurboJPEG opcional (cae a OpenCV si no está disponible)
-try:
-    from turbojpeg import TurboJPEG, TJPF_BGR, TJSAMP_420
-    _jpeg = TurboJPEG()
-    _has_turbo = True
-except Exception:
-    _jpeg = None
-    _has_turbo = False
 
 from djitellopy import Tello
 
@@ -48,7 +38,7 @@ class TelloDriver(Node):
     def __init__(self):
         super().__init__('tello_driver')
 
-        # --------- PARÁMETROS ---------
+        # Ajustes generales de temporizacion
         self.declare_parameter('video_enabled', False)
         self.declare_parameter('telemetry_rate_hz', 1)
         self.declare_parameter('timeout_sec', 3.0)
@@ -56,14 +46,12 @@ class TelloDriver(Node):
         self.declare_parameter('status_rate_hz', 1.0)
         self.declare_parameter('verbose_state', True)
 
-        # Video (mejoras)
-        self.declare_parameter('video_fps_limit', 30.0)           # ⇦ subido a 30 FPS por defecto
-        self.declare_parameter('video_resize_hw', [0, 0])          # [H,W] 0=sin cambio
+        # Parametros de video comprimido publicados por este nodo
+        self.declare_parameter('video_fps_limit', 30.0)
+        self.declare_parameter('video_resize_hw', [0, 0])
         self.declare_parameter('video_frame_id', 'tello_camera')
-        self.declare_parameter('video_publish_raw', False)
         self.declare_parameter('video_publish_compressed', True)
-        self.declare_parameter('jpeg_quality', 90)                 # ⇦ calidad un poco mayor por defecto
-        self.declare_parameter('jpeg_use_turbo', True)             # ⇦ nuevo: intentar TurboJPEG
+        self.declare_parameter('jpeg_quality', 90)
 
         self.telemetry_dt = 1.0 / max(1, int(self.get_parameter('telemetry_rate_hz').value))
         self.timeout = Duration(seconds=float(self.get_parameter('timeout_sec').value))
@@ -75,14 +63,10 @@ class TelloDriver(Node):
         self.resize_h = int(vr[0]) if len(vr) > 0 else 0
         self.resize_w = int(vr[1]) if len(vr) > 1 else 0
         self.video_frame_id = self.get_parameter('video_frame_id').get_parameter_value().string_value
-        self.pub_raw = bool(self.get_parameter('video_publish_raw').value)
         self.pub_comp = bool(self.get_parameter('video_publish_compressed').value)
         self.jpeg_quality = int(self.get_parameter('jpeg_quality').value)
-        self.jpeg_use_turbo = bool(self.get_parameter('jpeg_use_turbo').value) and _has_turbo
 
-        # --------- PUBLICADORES ---------
-        # IMPORTANTE: depth=1 para imágenes (evita backlog/ráfagas)
-        self.pub_image_raw = self.create_publisher(Image, '/tello/image_raw', sensor_qos(depth=1, best_effort=True))
+        # Publicadores que alimentan al resto del sistema
         self.pub_image_comp = self.create_publisher(CompressedImage, '/tello/image_raw/compressed', sensor_qos(depth=1, best_effort=True))
         self.pub_state   = self.create_publisher(String, '/tello/stream/state', sensor_qos(depth=10, best_effort=True))
         self.pub_battery = self.create_publisher(UInt8,  '/tello/battery',      sensor_qos(depth=10, best_effort=True))
@@ -91,10 +75,10 @@ class TelloDriver(Node):
         self.pub_att     = self.create_publisher(Vector3,'/tello/attitude',     sensor_qos(depth=10, best_effort=True))
         self.pub_conn    = self.create_publisher(Bool,   '/tello/connected',    sensor_qos(depth=1,  best_effort=False))
 
-        # --------- SUSCRIPCIONES ---------
+        # Suscripcion de control de velocidad desde el planner
         self.sub_cmd_vel = self.create_subscription(Twist, '/tello/cmd_vel', self.on_cmd_vel, 10)
 
-        # --------- SERVICIOS ---------
+        # Servicios que exponen acciones directas sobre el dron
         self.srv_takeoff    = self.create_service(Trigger, '/tello/takeoff',    self.srv_takeoff_cb)
         self.srv_land       = self.create_service(Trigger, '/tello/land',       self.srv_land_cb)
         self.srv_stream_on  = self.create_service(Trigger, '/tello/stream_on',  self.srv_stream_on_cb)
@@ -103,13 +87,12 @@ class TelloDriver(Node):
         self.srv_sdk_cmd    = self.create_service(Trigger, '/tello/sdk_command', self.srv_sdk_cmd_cb)
         self.srv_stream_set = self.create_service(SetBool, '/tello/stream/set', self.srv_stream_set_cb)
 
-        # --------- ESTADO INTERNO ---------
-        self.bridge = CvBridge()
+        # Estado interno para video comprimido y telemetria
         self.tello = Tello()
         self._streaming = False
-        self._video_thread = None   # hilo lector
-        self._enc_thread = None     # hilo encoder/publicador
-        self._frame_q = queue.Queue(maxsize=1)  # cola drop-old
+        self._video_thread = None
+        self._enc_thread = None
+        self._frame_q = queue.Queue(maxsize=1)
 
         self._stop_evt = threading.Event()
         self._last_life: Time = Time()
@@ -125,15 +108,15 @@ class TelloDriver(Node):
         except Exception:
             pass
 
-        # --------- CONEXIÓN INICIAL ---------
+        # Conexion inicial al dron y publicacion de estado
         try:
             self.tello.connect()
             self._mark_life()
             self.get_logger().info("Conectado a Tello (boot).")
         except Exception as e:
-            self.get_logger().warn(f"Inicio sin conexión: {e}")
+            self.get_logger().warn(f"Inicio sin conexion: {e}")
 
-        # --------- TIMERS / THREADS ---------
+        # Temporizadores ROS y el hilo de vigilancia de enlace
         self.telemetry_timer = self.create_timer(self.telemetry_dt, self.telemetry_tick)
         self.status_timer = self.create_timer(self.status_dt, self.status_tick)
 
@@ -142,7 +125,7 @@ class TelloDriver(Node):
 
         self.get_logger().info("driver_tello listo (stream OFF por defecto).")
 
-    # --------- UTILIDADES CONEXIÓN ---------
+    # Utilidades para vigilar la vida del enlace
     def _mark_life(self):
         self._last_life = self.get_clock().now()
 
@@ -151,7 +134,7 @@ class TelloDriver(Node):
             return False
         return (self.get_clock().now() - self._last_life) < self.timeout
 
-    # --------- PROBE LOOP ---------
+    # Hilo que reenvia el comando command para sostener el enlace
     def _probe_loop(self):
         while not self._stop_evt.is_set():
             start = time.perf_counter()
@@ -173,9 +156,9 @@ class TelloDriver(Node):
                         self.pub_state.publish(String(data="probe:ok"))
                     self._mark_life()
                 else:
-                    self.get_logger().warn(f"Probe 'command' respuesta no válida: {resp}")
+                    self.get_logger().warn(f"Probe 'command' respuesta no valida: {resp}")
             except Exception as e:
-                self.get_logger().warn(f"Probe 'command' falló: {e}")
+                self.get_logger().warn(f"Probe 'command' fallo: {e}")
 
             elapsed = time.perf_counter() - start
             sleep_s = max(0.0, self.probe_period - elapsed)
@@ -183,7 +166,7 @@ class TelloDriver(Node):
             while not self._stop_evt.is_set() and time.perf_counter() < end_by:
                 time.sleep(0.05)
 
-    # --------- STATUS /tello/connected ---------
+    # Publicacion de /tello/connected con el ultimo estado conocido
     def status_tick(self):
         connected = self._alive_recent()
         if connected != self._current_status:
@@ -191,7 +174,7 @@ class TelloDriver(Node):
             self._current_status = connected
         self.pub_conn.publish(Bool(data=connected))
 
-    # --------- TELEMETRÍA ---------
+    # Muestreo periodico de telemetria SDK
     def telemetry_tick(self):
         if not self._alive_recent():
             return
@@ -222,7 +205,7 @@ class TelloDriver(Node):
         except Exception as e:
             self.get_logger().warn(f"telemetry_tick error: {e}")
 
-    # --------- CONTROL DE STREAM ---------
+    # Gestion del stream de video comprimido
     def _start_video_thread(self):
         if self._video_thread and self._video_thread.is_alive():
             return
@@ -234,15 +217,13 @@ class TelloDriver(Node):
             self._fps_last_report = time.perf_counter()
             self._min_pub_period = 1.0 / max(1e-3, float(self.get_parameter('video_fps_limit').value))
 
-            # Hilo lector
             self._video_thread = threading.Thread(target=self._video_loop, name='tello_video', daemon=True)
             self._video_thread.start()
 
-            # Hilo encoder/publicador
             self._enc_thread = threading.Thread(target=self._encoder_loop, name='tello_encoder', daemon=True)
             self._enc_thread.start()
 
-            self.get_logger().info(f"Stream de video ON (turbojpeg={self.jpeg_use_turbo and _has_turbo}).")
+            self.get_logger().info("Stream de video ON (encoder opencv).")
         except Exception as e:
             self.get_logger().error(f"No se pudo iniciar el stream: {e}")
 
@@ -255,14 +236,12 @@ class TelloDriver(Node):
             pass
         self._streaming = False
 
-        # Vaciar cola para que el encoder salga rápido
         try:
             while not self._frame_q.empty():
                 self._frame_q.get_nowait()
         except Exception:
             pass
 
-        # Esperar hilos un momento
         try:
             if self._video_thread and self._video_thread.is_alive():
                 self._video_thread.join(timeout=1.0)
@@ -291,7 +270,7 @@ class TelloDriver(Node):
             response.message = f"stream_set: {e}"
         return response
 
-    # --------- HILO LECTOR (captura + resize + pacing FPS) ---------
+    # Hilo lector que ajusta tamano y ritmo de cuadros
     def _video_loop(self):
         try:
             frame_reader = self.tello.get_frame_read()
@@ -306,7 +285,6 @@ class TelloDriver(Node):
                     continue
 
                 now = time.perf_counter()
-                # Limitar FPS efectivo sin bloquear la captura
                 if self._last_pub_t and (now - self._last_pub_t) < self._min_pub_period:
                     time.sleep(0.001)
                     continue
@@ -322,7 +300,6 @@ class TelloDriver(Node):
                 stamp = self.get_clock().now().to_msg()
                 frame_id = self.video_frame_id
 
-                # Poner en cola (drop-old si está llena)
                 try:
                     if self._frame_q.full():
                         try:
@@ -335,7 +312,6 @@ class TelloDriver(Node):
                 except Exception:
                     pass
 
-                # Reporte de FPS efectivo
                 if (now - self._fps_last_report) >= 1.0 and self.get_parameter('verbose_state').value:
                     eff = self._fps_accum / (now - self._fps_last_report)
                     self._fps_last_report = now
@@ -344,7 +320,7 @@ class TelloDriver(Node):
         except Exception as e:
             self.get_logger().warn(f"Video loop detenido: {e}")
 
-    # --------- HILO ENCODER/PUBLISHER ---------
+    # Hilo encoder que publica JPEG en el topico compartido
     def _encoder_loop(self):
         while rclpy.ok() and not self._stop_evt.is_set() and self._streaming:
             try:
@@ -352,43 +328,21 @@ class TelloDriver(Node):
             except Exception:
                 continue
 
-            # Publicar RAW (opcional)
-            if self.pub_raw:
-                try:
-                    msg = self.bridge.cv2_to_imgmsg(out, encoding='bgr8')
-                    msg.header.stamp = stamp
-                    msg.header.frame_id = frame_id
-                    self.pub_image_raw.publish(msg)
-                except Exception as e:
-                    self.get_logger().warn(f"pub raw fallo: {e}")
-
-            # Publicar COMPRESSED (opcional)
             if self.pub_comp:
                 try:
-                    if self.jpeg_use_turbo and _jpeg is not None:
-                        arr = np.ascontiguousarray(out)
-                        buf = _jpeg.encode(arr, quality=int(self.jpeg_quality),
-                                           pixel_format=TJPF_BGR, subsampling=TJSAMP_420)
+                    encode_param = [int(cv2.IMWRITE_JPEG_QUALITY), int(self.jpeg_quality)]
+                    ok, buf = cv2.imencode('.jpg', out, encode_param)
+                    if ok:
                         cm = CompressedImage()
                         cm.header.stamp = stamp
                         cm.header.frame_id = frame_id
                         cm.format = 'jpeg'
-                        cm.data = buf
+                        cm.data = np.asarray(buf).tobytes()
                         self.pub_image_comp.publish(cm)
-                    else:
-                        encode_param = [int(cv2.IMWRITE_JPEG_QUALITY), int(self.jpeg_quality)]
-                        ok, buf = cv2.imencode('.jpg', out, encode_param)
-                        if ok:
-                            cm = CompressedImage()
-                            cm.header.stamp = stamp
-                            cm.header.frame_id = frame_id
-                            cm.format = 'jpeg'
-                            cm.data = np.asarray(buf).tobytes()
-                            self.pub_image_comp.publish(cm)
                 except Exception as e:
                     self.get_logger().warn(f"jpeg encode fallo: {e}")
 
-    # --------- CONTROL (cmd_vel -> rc) ---------
+    # Conversion directa de Twist a comandos rc
     def on_cmd_vel(self, msg: Twist):
         if not self._alive_recent():
             return
@@ -401,9 +355,9 @@ class TelloDriver(Node):
         try:
             self.tello.send_rc_control(a, b, c, d)
         except Exception as e:
-            self.get_logger().warn(f"send_rc_control falló: {e}")
+            self.get_logger().warn(f"send_rc_control fallo: {e}")
 
-    # --------- SERVICIOS ---------
+    # Respuesta Trigger reutilizable
     def _ok(self, ok=True, message="ok"):
         res = Trigger.Response()
         res.success = bool(ok)
@@ -456,7 +410,7 @@ class TelloDriver(Node):
         except Exception as e:
             return self._ok(False, f"sdk_command: {e}")
 
-    # --------- CICLO DE VIDA ---------
+    # Limpieza cuando el nodo se destruye
     def destroy_node(self):
         self._stop_evt.set()
         try:

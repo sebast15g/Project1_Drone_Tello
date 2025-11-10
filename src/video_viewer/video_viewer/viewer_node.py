@@ -14,7 +14,7 @@ from rclpy.duration import Duration
 from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy, DurabilityPolicy
 from rclpy.time import Time
 from std_msgs.msg import Bool, Int32, String, Int32MultiArray
-from sensor_msgs.msg import CompressedImage, Image
+from sensor_msgs.msg import CompressedImage
 from cv_bridge import CvBridge
 
 
@@ -34,26 +34,14 @@ def _opengl_cpu_safety():
 
 
 class VideoViewer(Node):
-    """
-    Suscribe:
-      /tello/image_raw/compressed (CompressedImage)
-      /tello/connection_status    (Bool)
-      /tello/stream/state         (String)
-      /objects/boxes_red          (Int32MultiArray)
-      /objects/boxes_black        (Int32MultiArray)
-      /objects/red_count          (Int32)
-      /objects/black_count        (Int32)
-
-    Publica:
-      /video_viewer/status (String) ∈ {no_connection, stream_off, showing_video_compressed, no_signal}
-    """
+    """Nodo de visualizacion que consume video JPEG y datos de deteccion."""
 
     def __init__(self):
         _opengl_cpu_safety()
         _ensure_runtime_dir()
         super().__init__('video_viewer')
 
-        # --------- PARÁMETROS ---------
+        # Parametros de ventana y flujo de estados
         self.declare_parameter('status_topic', '/video_viewer/status')
         self.declare_parameter('status_rate_hz', 1.0)
         self.declare_parameter('frame_timeout_sec', 3.0)
@@ -73,7 +61,7 @@ class VideoViewer(Node):
         self.declare_parameter('color_black_bgr', [0, 0, 0])
         self.declare_parameter('show_debug_text', True)
 
-        # --------- LECTURA PARÁMS ---------
+        # Lectura de parametros declarados
         self.status_topic = self.get_parameter('status_topic').get_parameter_value().string_value
         self.status_period = 1.0 / max(0.1, float(self.get_parameter('status_rate_hz').value))
         self.frame_timeout = Duration(seconds=float(self.get_parameter('frame_timeout_sec').value))
@@ -93,21 +81,21 @@ class VideoViewer(Node):
         self.color_black = (int(cb[0]), int(cb[1]), int(cb[2])) if len(cb) >= 3 else (0, 0, 0)
         self.show_debug_text = bool(self.get_parameter('show_debug_text').value)
 
-        # --------- QoS ---------
+        # Configuracion de perfiles QoS
         qos_img = QoSProfile(reliability=ReliabilityPolicy.BEST_EFFORT, history=HistoryPolicy.KEEP_LAST, depth=1)
         qos_status = QoSProfile(reliability=ReliabilityPolicy.RELIABLE, history=HistoryPolicy.KEEP_LAST, depth=1,
                                 durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
-        # --------- PUB/SUB ---------
+        # Creacion de publishers y suscripciones
         self.pub_status = self.create_publisher(String, self.status_topic, qos_status)
         self.bridge = CvBridge()
 
-        # Video comprimido (base)
+        # Suscripcion a video JPEG proveniente del driver
         self.sub_image_raw_comp = self.create_subscription(
             CompressedImage, '/tello/image_raw/compressed', self._cb_image_raw_comp, qos_img
         )
 
-        # Boxes y conteos
+        # Suscripciones a cajas y conteos del detector
         self.sub_boxes_red = self.create_subscription(Int32MultiArray, '/objects/boxes_red', self._cb_boxes_red, qos_status)
         self.sub_boxes_black = self.create_subscription(Int32MultiArray, '/objects/boxes_black', self._cb_boxes_black, qos_status)
         self.sub_count_red = self.create_subscription(Int32, '/objects/red_count', self._cb_count_red, qos_status)
@@ -116,11 +104,11 @@ class VideoViewer(Node):
         self.boxes_timeout = float(self.get_parameter('boxes_timeout_sec').value)
 
 
-        # Estado
+        # Monitoreo de conexion y estado de stream
         self.sub_conn = self.create_subscription(Bool, '/tello/connection_status', self._cb_connection, qos_status)
         self.sub_stream = self.create_subscription(String, '/tello/stream/state', self._cb_stream_state, qos_img)
 
-        # --------- ESTADO INTERNO ---------
+        # Buffers internos de imagen y banderas de estado
         self.connected = False
         self.last_stream_state_rx = None
         self.stream_summary = ""
@@ -132,18 +120,18 @@ class VideoViewer(Node):
         self.latest_raw_age_ms = None
         self.last_any_frame_rx = self.get_clock().now()
 
-        # Tracks separados
+        # Seguimiento local por color
         self._tracks_red = []    # [{'sx','sy','sw','sh','last','vis'}]
         self._tracks_black = []
         self._last_boxes_rx = time.time()  
 
-        # Conteos
+        # Conteos de objetivos por color
         self.count_red = 0
         self.count_black = 0
 
         self.current_status_str = "no_connection"
 
-        # --------- HILOS ---------
+        # Lanzamiento del hilo de visualizacion
         self._stop_evt = threading.Event()
         self._viewer_thread = threading.Thread(target=self._viewer_loop, name='viewer_loop', daemon=True)
         self._viewer_thread.start()
@@ -157,7 +145,7 @@ class VideoViewer(Node):
 
         self.get_logger().info("[video_viewer] listo (base=compressed, overlay boxes R/B)")
 
-    # --------- CALLBACKS ---------
+    # Callbacks de ROS para video y overlays
     def _img_stamp_or_now(self, msg):
         if getattr(msg, "header", None) and (msg.header.stamp.sec or msg.header.stamp.nanosec):
             return Time(seconds=float(msg.header.stamp.sec) + msg.header.stamp.nanosec * 1e-9)
@@ -223,7 +211,7 @@ class VideoViewer(Node):
         s = msg.data.strip()
         self.stream_summary = s[:60] + ("…" if len(s) > 60 else "")
 
-    # --------- TRACKING SUAVE ---------
+    # Suavizado de cajas entre actualizaciones
     def _update_tracks(self, tracks, boxes, now):
         alpha = max(0.0, min(1.0, float(self.get_parameter('overlay_smooth_alpha').value)))
         ttl = max(0.0, float(self.get_parameter('overlay_ttl_sec').value))
@@ -265,7 +253,7 @@ class VideoViewer(Node):
                 keep.append(t)
         tracks[:] = keep
 
-    # --------- LOOP DE VISUALIZACIÓN ---------
+    # Bucle principal de visualizacion
     def _viewer_loop(self):
         self.get_logger().info("Loop de video iniciado.")
         window_name = self.window_name
@@ -291,15 +279,15 @@ class VideoViewer(Node):
                 cnt_b = self.count_black
                 last_boxes = self._last_boxes_rx
                 
-            # Si el detector dejó de publicar boxes, borra overlay de inmediato
+            # Reinicia overlays cuando se agota el tiempo sin cajas
             now_wall = time.time()
             if (now_wall - last_boxes) > self.boxes_timeout:
-                # Limpiar overlays locales (para el frame actual)
+                # Limpieza de buffers locales usados en el frame actual
                 tracks_red = []
                 tracks_black = []
                 cnt_r = 0
                 cnt_b = 0
-                # Limpiar estado interno (para frames siguientes)
+                # Limpieza del estado compartido para futuros frames
                 with self._lock:
                     self._tracks_red.clear()
                     self._tracks_black.clear()
@@ -324,12 +312,12 @@ class VideoViewer(Node):
                     frame = self._make_banner((self.banner_h, self.banner_w), "Stream apagado")
                     status_str = "stream_off"
 
-            # Dibujar boxes
+            # Dibujo de cajas detectadas
             if frame is not None and "showing_video" in status_str:
                 self._draw_tracks(frame, tracks_red, self.color_red)
                 self._draw_tracks(frame, tracks_black, self.color_black)
 
-            # Overlay texto
+            # Overlay informativo con estado y conteos
             if frame is not None:
                 self._draw_overlay(frame, status_str, cnt_r, cnt_b)
                 try:
@@ -364,7 +352,7 @@ class VideoViewer(Node):
             except Exception:
                 pass
 
-    # --------- UI HELPERS ---------
+    # Funciones auxiliares para generar overlays
     def _make_banner(self, size_hw, text):
         h, w = size_hw
         img = np.zeros((h, w, 3), dtype=np.uint8)
@@ -383,7 +371,7 @@ class VideoViewer(Node):
             hint = f"state[{ago:0.1f}s]: {self.stream_summary}"
             cv2.putText(frame, hint, (10, 65), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (200,200,200), 1, cv2.LINE_AA)
 
-    # --------- STATUS TIMER ---------
+    # Temporizador que publica el estado del visor
     def _tick_status(self):
         recent = (self.get_clock().now() - self.last_any_frame_rx) < self.frame_timeout
         if not self.connected:
@@ -400,7 +388,7 @@ class VideoViewer(Node):
         except Exception:
             pass
 
-    # --------- SHUTDOWN ---------
+    # Secuencia de apagado ordenada
     def destroy_node(self):
         self._stop_evt.set()
         try:
