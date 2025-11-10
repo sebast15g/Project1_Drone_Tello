@@ -1,0 +1,20 @@
+running develop
+running egg_info
+creating telemetry_monitor.egg-info
+writing telemetry_monitor.egg-info/PKG-INFO
+writing dependency_links to telemetry_monitor.egg-info/dependency_links.txt
+writing requirements to telemetry_monitor.egg-info/requires.txt
+writing top-level names to telemetry_monitor.egg-info/top_level.txt
+writing manifest file 'telemetry_monitor.egg-info/SOURCES.txt'
+reading manifest file 'telemetry_monitor.egg-info/SOURCES.txt'
+writing manifest file 'telemetry_monitor.egg-info/SOURCES.txt'
+running build_ext
+Creating /root/ros2_ws/install/telemetry_monitor/lib/python3.12/site-packages/telemetry-monitor.egg-link (link to .)
+
+Installed /root/ros2_ws/build/telemetry_monitor
+running symlink_data
+creating /root/ros2_ws/install/telemetry_monitor/share/ament_index
+creating /root/ros2_ws/install/telemetry_monitor/share/ament_index/resource_index
+creating /root/ros2_ws/install/telemetry_monitor/share/ament_index/resource_index/packages
+symbolically linking /root/ros2_ws/build/telemetry_monitor/resource/telemetry_monitor -> /root/ros2_ws/install/telemetry_monitor/share/ament_index/resource_index/packages
+symbolically linking /root/ros2_ws/build/telemetry_monitor/package.xml -> /root/ros2_ws/install/telemetry_monitor/share/telemetry_monitor

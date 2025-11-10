@@ -1,0 +1,22 @@
+[1.111s] Invoking command in '/root/ros2_ws/build/driver_tello': PYTHONPATH=/root/ros2_ws/build/driver_tello/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/driver_tello/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /root/ros2_ws/build/driver_tello/build --no-deps symlink_data
+[1.339s] running develop
+[1.449s] running egg_info
+[1.449s] creating driver_tello.egg-info
+[1.459s] writing driver_tello.egg-info/PKG-INFO
+[1.460s] writing dependency_links to driver_tello.egg-info/dependency_links.txt
+[1.460s] writing requirements to driver_tello.egg-info/requires.txt
+[1.460s] writing top-level names to driver_tello.egg-info/top_level.txt
+[1.460s] writing manifest file 'driver_tello.egg-info/SOURCES.txt'
+[1.482s] reading manifest file 'driver_tello.egg-info/SOURCES.txt'
+[1.482s] writing manifest file 'driver_tello.egg-info/SOURCES.txt'
+[1.494s] running build_ext
+[1.495s] Creating /root/ros2_ws/install/driver_tello/lib/python3.12/site-packages/driver-tello.egg-link (link to .)
+[1.495s] 
+[1.495s] Installed /root/ros2_ws/build/driver_tello
+[1.495s] running symlink_data
+[1.495s] creating /root/ros2_ws/install/driver_tello/share/ament_index
+[1.495s] creating /root/ros2_ws/install/driver_tello/share/ament_index/resource_index
+[1.496s] creating /root/ros2_ws/install/driver_tello/share/ament_index/resource_index/packages
+[1.496s] symbolically linking /root/ros2_ws/build/driver_tello/resource/driver_tello -> /root/ros2_ws/install/driver_tello/share/ament_index/resource_index/packages
+[1.496s] symbolically linking /root/ros2_ws/build/driver_tello/package.xml -> /root/ros2_ws/install/driver_tello/share/driver_tello
+[1.536s] Invoked command in '/root/ros2_ws/build/driver_tello' returned '0': PYTHONPATH=/root/ros2_ws/build/driver_tello/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/driver_tello/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /root/ros2_ws/build/driver_tello/build --no-deps symlink_data

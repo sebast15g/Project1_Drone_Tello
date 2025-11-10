@@ -1,0 +1,2 @@
+[console_scripts]
+battery_failsafe_node = battery_failsafe.battery_failsafe_node:main

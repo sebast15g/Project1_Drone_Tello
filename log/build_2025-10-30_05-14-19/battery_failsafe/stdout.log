@@ -1,0 +1,13 @@
+running develop
+running egg_info
+writing battery_failsafe.egg-info/PKG-INFO
+writing dependency_links to battery_failsafe.egg-info/dependency_links.txt
+writing requirements to battery_failsafe.egg-info/requires.txt
+writing top-level names to battery_failsafe.egg-info/top_level.txt
+reading manifest file 'battery_failsafe.egg-info/SOURCES.txt'
+writing manifest file 'battery_failsafe.egg-info/SOURCES.txt'
+running build_ext
+Creating /root/ros2_ws/install/battery_failsafe/lib/python3.12/site-packages/battery-failsafe.egg-link (link to .)
+
+Installed /root/ros2_ws/build/battery_failsafe
+running symlink_data

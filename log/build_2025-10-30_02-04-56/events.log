@@ -1,0 +1,166 @@
+[0.000000] (-) TimerEvent: {}
+[0.000192] (battery_failsafe) JobQueued: {'identifier': 'battery_failsafe', 'dependencies': OrderedDict()}
+[0.000252] (drone_connector) JobQueued: {'identifier': 'drone_connector', 'dependencies': OrderedDict()}
+[0.000271] (mission_planner) JobQueued: {'identifier': 'mission_planner', 'dependencies': OrderedDict()}
+[0.000287] (telemetry_monitor) JobQueued: {'identifier': 'telemetry_monitor', 'dependencies': OrderedDict()}
+[0.000300] (video_viewer) JobQueued: {'identifier': 'video_viewer', 'dependencies': OrderedDict()}
+[0.000313] (vision_detector) JobQueued: {'identifier': 'vision_detector', 'dependencies': OrderedDict()}
+[0.000325] (battery_failsafe) JobStarted: {'identifier': 'battery_failsafe'}
+[0.004087] (drone_connector) JobStarted: {'identifier': 'drone_connector'}
+[0.006562] (mission_planner) JobStarted: {'identifier': 'mission_planner'}
+[0.008462] (telemetry_monitor) JobStarted: {'identifier': 'telemetry_monitor'}
+[0.010361] (video_viewer) JobStarted: {'identifier': 'video_viewer'}
+[0.012399] (vision_detector) JobStarted: {'identifier': 'vision_detector'}
+[0.099825] (-) TimerEvent: {}
+[0.200188] (-) TimerEvent: {}
+[0.300511] (-) TimerEvent: {}
+[0.400877] (-) TimerEvent: {}
+[0.501158] (-) TimerEvent: {}
+[0.601488] (-) TimerEvent: {}
+[0.701863] (-) TimerEvent: {}
+[0.802246] (-) TimerEvent: {}
+[0.890075] (video_viewer) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/root/ros2_ws/build/video_viewer/build', '--no-deps', 'symlink_data'], 'cwd': '/root/ros2_ws/build/video_viewer', 'env': {'HOSTNAME': 'host_tello_p1', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/root', 'OLDPWD': '/root', 'ROS_PYTHON_VERSION': '3', 'ROS_DISTRO': 'jazzy', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'TERM': 'xterm', 'QT_X11_NO_MITSHM': '1', 'PATH': '/opt/ros/jazzy/bin:/opt/py/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'XDG_RUNTIME_DIR': '/tmp', 'DISPLAY': ':1', 'LANG': 'C.UTF-8', 'AMENT_PREFIX_PATH': '/opt/ros/jazzy', 'DEBIAN_FRONTEND': 'noninteractive', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'SUBNET', 'PWD': '/root/ros2_ws/build/video_viewer', 'LC_ALL': 'C.UTF-8', 'PYTHONPATH': '/root/ros2_ws/build/video_viewer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/video_viewer/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'COLCON': '1', 'CMAKE_PREFIX_PATH': '/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor'}, 'shell': False}
+[0.893923] (mission_planner) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/root/ros2_ws/build/mission_planner/build', '--no-deps', 'symlink_data'], 'cwd': '/root/ros2_ws/build/mission_planner', 'env': {'HOSTNAME': 'host_tello_p1', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/root', 'OLDPWD': '/root', 'ROS_PYTHON_VERSION': '3', 'ROS_DISTRO': 'jazzy', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'TERM': 'xterm', 'QT_X11_NO_MITSHM': '1', 'PATH': '/opt/ros/jazzy/bin:/opt/py/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'XDG_RUNTIME_DIR': '/tmp', 'DISPLAY': ':1', 'LANG': 'C.UTF-8', 'AMENT_PREFIX_PATH': '/opt/ros/jazzy', 'DEBIAN_FRONTEND': 'noninteractive', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'SUBNET', 'PWD': '/root/ros2_ws/build/mission_planner', 'LC_ALL': 'C.UTF-8', 'PYTHONPATH': '/root/ros2_ws/build/mission_planner/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/mission_planner/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'COLCON': '1', 'CMAKE_PREFIX_PATH': '/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor'}, 'shell': False}
+[0.894577] (drone_connector) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/root/ros2_ws/build/drone_connector/build', '--no-deps', 'symlink_data'], 'cwd': '/root/ros2_ws/build/drone_connector', 'env': {'HOSTNAME': 'host_tello_p1', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/root', 'OLDPWD': '/root', 'ROS_PYTHON_VERSION': '3', 'ROS_DISTRO': 'jazzy', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'TERM': 'xterm', 'QT_X11_NO_MITSHM': '1', 'PATH': '/opt/ros/jazzy/bin:/opt/py/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'XDG_RUNTIME_DIR': '/tmp', 'DISPLAY': ':1', 'LANG': 'C.UTF-8', 'AMENT_PREFIX_PATH': '/opt/ros/jazzy', 'DEBIAN_FRONTEND': 'noninteractive', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'SUBNET', 'PWD': '/root/ros2_ws/build/drone_connector', 'LC_ALL': 'C.UTF-8', 'PYTHONPATH': '/root/ros2_ws/build/drone_connector/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/drone_connector/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'COLCON': '1', 'CMAKE_PREFIX_PATH': '/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor'}, 'shell': False}
+[0.896021] (battery_failsafe) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/root/ros2_ws/build/battery_failsafe/build', '--no-deps', 'symlink_data'], 'cwd': '/root/ros2_ws/build/battery_failsafe', 'env': {'HOSTNAME': 'host_tello_p1', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/root', 'OLDPWD': '/root', 'ROS_PYTHON_VERSION': '3', 'ROS_DISTRO': 'jazzy', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'TERM': 'xterm', 'QT_X11_NO_MITSHM': '1', 'PATH': '/opt/ros/jazzy/bin:/opt/py/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'XDG_RUNTIME_DIR': '/tmp', 'DISPLAY': ':1', 'LANG': 'C.UTF-8', 'AMENT_PREFIX_PATH': '/opt/ros/jazzy', 'DEBIAN_FRONTEND': 'noninteractive', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'SUBNET', 'PWD': '/root/ros2_ws/build/battery_failsafe', 'LC_ALL': 'C.UTF-8', 'PYTHONPATH': '/root/ros2_ws/build/battery_failsafe/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/battery_failsafe/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'COLCON': '1', 'CMAKE_PREFIX_PATH': '/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor'}, 'shell': False}
+[0.897064] (vision_detector) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/root/ros2_ws/build/vision_detector/build', '--no-deps', 'symlink_data'], 'cwd': '/root/ros2_ws/build/vision_detector', 'env': {'HOSTNAME': 'host_tello_p1', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/root', 'OLDPWD': '/root', 'ROS_PYTHON_VERSION': '3', 'ROS_DISTRO': 'jazzy', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'TERM': 'xterm', 'QT_X11_NO_MITSHM': '1', 'PATH': '/opt/ros/jazzy/bin:/opt/py/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'XDG_RUNTIME_DIR': '/tmp', 'DISPLAY': ':1', 'LANG': 'C.UTF-8', 'AMENT_PREFIX_PATH': '/opt/ros/jazzy', 'DEBIAN_FRONTEND': 'noninteractive', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'SUBNET', 'PWD': '/root/ros2_ws/build/vision_detector', 'LC_ALL': 'C.UTF-8', 'PYTHONPATH': '/root/ros2_ws/build/vision_detector/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/vision_detector/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'COLCON': '1', 'CMAKE_PREFIX_PATH': '/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor'}, 'shell': False}
+[0.898246] (telemetry_monitor) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/root/ros2_ws/build/telemetry_monitor/build', '--no-deps', 'symlink_data'], 'cwd': '/root/ros2_ws/build/telemetry_monitor', 'env': {'HOSTNAME': 'host_tello_p1', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib', 'HOME': '/root', 'OLDPWD': '/root', 'ROS_PYTHON_VERSION': '3', 'ROS_DISTRO': 'jazzy', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'TERM': 'xterm', 'QT_X11_NO_MITSHM': '1', 'PATH': '/opt/ros/jazzy/bin:/opt/py/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'XDG_RUNTIME_DIR': '/tmp', 'DISPLAY': ':1', 'LANG': 'C.UTF-8', 'AMENT_PREFIX_PATH': '/opt/ros/jazzy', 'DEBIAN_FRONTEND': 'noninteractive', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'SUBNET', 'PWD': '/root/ros2_ws/build/telemetry_monitor', 'LC_ALL': 'C.UTF-8', 'PYTHONPATH': '/root/ros2_ws/build/telemetry_monitor/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/telemetry_monitor/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'COLCON': '1', 'CMAKE_PREFIX_PATH': '/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor'}, 'shell': False}
+[0.908914] (-) TimerEvent: {}
+[1.009084] (-) TimerEvent: {}
+[1.077108] (video_viewer) StdoutLine: {'line': b'running develop\n'}
+[1.077503] (mission_planner) StdoutLine: {'line': b'running develop\n'}
+[1.087102] (vision_detector) StdoutLine: {'line': b'running develop\n'}
+[1.088969] (drone_connector) StdoutLine: {'line': b'running develop\n'}
+[1.091005] (battery_failsafe) StdoutLine: {'line': b'running develop\n'}
+[1.095921] (telemetry_monitor) StdoutLine: {'line': b'running develop\n'}
+[1.109264] (-) TimerEvent: {}
+[1.174952] (video_viewer) StdoutLine: {'line': b'running egg_info\n'}
+[1.175103] (video_viewer) StdoutLine: {'line': b'creating video_viewer.egg-info\n'}
+[1.175432] (mission_planner) StdoutLine: {'line': b'running egg_info\n'}
+[1.175552] (mission_planner) StdoutLine: {'line': b'creating mission_planner.egg-info\n'}
+[1.183949] (video_viewer) StdoutLine: {'line': b'writing video_viewer.egg-info/PKG-INFO\n'}
+[1.184068] (video_viewer) StdoutLine: {'line': b'writing dependency_links to video_viewer.egg-info/dependency_links.txt\n'}
+[1.184296] (video_viewer) StdoutLine: {'line': b'writing requirements to video_viewer.egg-info/requires.txt\n'}
+[1.184362] (video_viewer) StdoutLine: {'line': b'writing top-level names to video_viewer.egg-info/top_level.txt\n'}
+[1.184403] (video_viewer) StdoutLine: {'line': b"writing manifest file 'video_viewer.egg-info/SOURCES.txt'\n"}
+[1.184573] (mission_planner) StdoutLine: {'line': b'writing mission_planner.egg-info/PKG-INFO\n'}
+[1.184715] (mission_planner) StdoutLine: {'line': b'writing dependency_links to mission_planner.egg-info/dependency_links.txt\n'}
+[1.184777] (mission_planner) StdoutLine: {'line': b'writing requirements to mission_planner.egg-info/requires.txt\n'}
+[1.184813] (mission_planner) StdoutLine: {'line': b'writing top-level names to mission_planner.egg-info/top_level.txt\n'}
+[1.184848] (mission_planner) StdoutLine: {'line': b"writing manifest file 'mission_planner.egg-info/SOURCES.txt'\n"}
+[1.185096] (vision_detector) StdoutLine: {'line': b'running egg_info\n'}
+[1.185208] (vision_detector) StdoutLine: {'line': b'creating vision_detector.egg-info\n'}
+[1.187110] (battery_failsafe) StdoutLine: {'line': b'running egg_info\n'}
+[1.187239] (battery_failsafe) StdoutLine: {'line': b'creating battery_failsafe.egg-info\n'}
+[1.187435] (drone_connector) StdoutLine: {'line': b'running egg_info\n'}
+[1.187547] (drone_connector) StdoutLine: {'line': b'creating drone_connector.egg-info\n'}
+[1.194026] (vision_detector) StdoutLine: {'line': b'writing vision_detector.egg-info/PKG-INFO\n'}
+[1.194143] (vision_detector) StdoutLine: {'line': b'writing dependency_links to vision_detector.egg-info/dependency_links.txt\n'}
+[1.194325] (vision_detector) StdoutLine: {'line': b'writing requirements to vision_detector.egg-info/requires.txt\n'}
+[1.194435] (vision_detector) StdoutLine: {'line': b'writing top-level names to vision_detector.egg-info/top_level.txt\n'}
+[1.194478] (vision_detector) StdoutLine: {'line': b"writing manifest file 'vision_detector.egg-info/SOURCES.txt'\n"}
+[1.195889] (battery_failsafe) StdoutLine: {'line': b'writing battery_failsafe.egg-info/PKG-INFO\n'}
+[1.196469] (battery_failsafe) StdoutLine: {'line': b'writing dependency_links to battery_failsafe.egg-info/dependency_links.txt\n'}
+[1.196530] (telemetry_monitor) StdoutLine: {'line': b'running egg_info\n'}
+[1.196580] (battery_failsafe) StdoutLine: {'line': b'writing requirements to battery_failsafe.egg-info/requires.txt\n'}
+[1.196619] (drone_connector) StdoutLine: {'line': b'writing drone_connector.egg-info/PKG-INFO\n'}
+[1.196662] (telemetry_monitor) StdoutLine: {'line': b'creating telemetry_monitor.egg-info\n'}
+[1.196702] (battery_failsafe) StdoutLine: {'line': b'writing top-level names to battery_failsafe.egg-info/top_level.txt\n'}
+[1.196755] (battery_failsafe) StdoutLine: {'line': b"writing manifest file 'battery_failsafe.egg-info/SOURCES.txt'\n"}
+[1.196796] (drone_connector) StdoutLine: {'line': b'writing dependency_links to drone_connector.egg-info/dependency_links.txt\n'}
+[1.196968] (drone_connector) StdoutLine: {'line': b'writing entry points to drone_connector.egg-info/entry_points.txt\n'}
+[1.197080] (drone_connector) StdoutLine: {'line': b'writing requirements to drone_connector.egg-info/requires.txt\n'}
+[1.197123] (drone_connector) StdoutLine: {'line': b'writing top-level names to drone_connector.egg-info/top_level.txt\n'}
+[1.197161] (drone_connector) StdoutLine: {'line': b"writing manifest file 'drone_connector.egg-info/SOURCES.txt'\n"}
+[1.202792] (video_viewer) StdoutLine: {'line': b"reading manifest file 'video_viewer.egg-info/SOURCES.txt'\n"}
+[1.203047] (video_viewer) StdoutLine: {'line': b"writing manifest file 'video_viewer.egg-info/SOURCES.txt'\n"}
+[1.203332] (mission_planner) StdoutLine: {'line': b"reading manifest file 'mission_planner.egg-info/SOURCES.txt'\n"}
+[1.203742] (mission_planner) StdoutLine: {'line': b"writing manifest file 'mission_planner.egg-info/SOURCES.txt'\n"}
+[1.205424] (telemetry_monitor) StdoutLine: {'line': b'writing telemetry_monitor.egg-info/PKG-INFO\n'}
+[1.205599] (telemetry_monitor) StdoutLine: {'line': b'writing dependency_links to telemetry_monitor.egg-info/dependency_links.txt\n'}
+[1.205654] (telemetry_monitor) StdoutLine: {'line': b'writing requirements to telemetry_monitor.egg-info/requires.txt\n'}
+[1.205696] (telemetry_monitor) StdoutLine: {'line': b'writing top-level names to telemetry_monitor.egg-info/top_level.txt\n'}
+[1.205872] (telemetry_monitor) StdoutLine: {'line': b"writing manifest file 'telemetry_monitor.egg-info/SOURCES.txt'\n"}
+[1.209377] (-) TimerEvent: {}
+[1.213394] (video_viewer) StdoutLine: {'line': b'running build_ext\n'}
+[1.213518] (video_viewer) StdoutLine: {'line': b'Creating /root/ros2_ws/install/video_viewer/lib/python3.12/site-packages/video-viewer.egg-link (link to .)\n'}
+[1.213562] (vision_detector) StdoutLine: {'line': b"reading manifest file 'vision_detector.egg-info/SOURCES.txt'\n"}
+[1.213851] (video_viewer) StdoutLine: {'line': b'\n'}
+[1.213911] (video_viewer) StdoutLine: {'line': b'Installed /root/ros2_ws/build/video_viewer\n'}
+[1.213948] (video_viewer) StdoutLine: {'line': b'running symlink_data\n'}
+[1.213984] (video_viewer) StdoutLine: {'line': b'creating /root/ros2_ws/install/video_viewer/share/ament_index\n'}
+[1.214084] (video_viewer) StdoutLine: {'line': b'creating /root/ros2_ws/install/video_viewer/share/ament_index/resource_index\n'}
+[1.214155] (vision_detector) StdoutLine: {'line': b"writing manifest file 'vision_detector.egg-info/SOURCES.txt'\n"}
+[1.214193] (video_viewer) StdoutLine: {'line': b'creating /root/ros2_ws/install/video_viewer/share/ament_index/resource_index/packages\n'}
+[1.214228] (video_viewer) StdoutLine: {'line': b'symbolically linking /root/ros2_ws/build/video_viewer/resource/video_viewer -> /root/ros2_ws/install/video_viewer/share/ament_index/resource_index/packages\n'}
+[1.214263] (video_viewer) StdoutLine: {'line': b'symbolically linking /root/ros2_ws/build/video_viewer/package.xml -> /root/ros2_ws/install/video_viewer/share/video_viewer\n'}
+[1.214299] (mission_planner) StdoutLine: {'line': b'running build_ext\n'}
+[1.214342] (mission_planner) StdoutLine: {'line': b'Creating /root/ros2_ws/install/mission_planner/lib/python3.12/site-packages/mission-planner.egg-link (link to .)\n'}
+[1.214434] (mission_planner) StdoutLine: {'line': b'\n'}
+[1.214476] (mission_planner) StdoutLine: {'line': b'Installed /root/ros2_ws/build/mission_planner\n'}
+[1.214513] (mission_planner) StdoutLine: {'line': b'running symlink_data\n'}
+[1.214551] (mission_planner) StdoutLine: {'line': b'creating /root/ros2_ws/install/mission_planner/share/ament_index\n'}
+[1.214587] (mission_planner) StdoutLine: {'line': b'creating /root/ros2_ws/install/mission_planner/share/ament_index/resource_index\n'}
+[1.214624] (mission_planner) StdoutLine: {'line': b'creating /root/ros2_ws/install/mission_planner/share/ament_index/resource_index/packages\n'}
+[1.214698] (mission_planner) StdoutLine: {'line': b'symbolically linking /root/ros2_ws/build/mission_planner/resource/mission_planner -> /root/ros2_ws/install/mission_planner/share/ament_index/resource_index/packages\n'}
+[1.214747] (mission_planner) StdoutLine: {'line': b'symbolically linking /root/ros2_ws/build/mission_planner/package.xml -> /root/ros2_ws/install/mission_planner/share/mission_planner\n'}
+[1.214865] (battery_failsafe) StdoutLine: {'line': b"reading manifest file 'battery_failsafe.egg-info/SOURCES.txt'\n"}
+[1.215299] (battery_failsafe) StdoutLine: {'line': b"writing manifest file 'battery_failsafe.egg-info/SOURCES.txt'\n"}
+[1.215518] (drone_connector) StdoutLine: {'line': b"reading manifest file 'drone_connector.egg-info/SOURCES.txt'\n"}
+[1.215966] (drone_connector) StdoutLine: {'line': b"writing manifest file 'drone_connector.egg-info/SOURCES.txt'\n"}
+[1.224306] (vision_detector) StdoutLine: {'line': b'running build_ext\n'}
+[1.224435] (vision_detector) StdoutLine: {'line': b'Creating /root/ros2_ws/install/vision_detector/lib/python3.12/site-packages/vision-detector.egg-link (link to .)\n'}
+[1.224927] (vision_detector) StdoutLine: {'line': b'\n'}
+[1.224983] (vision_detector) StdoutLine: {'line': b'Installed /root/ros2_ws/build/vision_detector\n'}
+[1.225022] (vision_detector) StdoutLine: {'line': b'running symlink_data\n'}
+[1.225183] (vision_detector) StdoutLine: {'line': b'creating /root/ros2_ws/install/vision_detector/share/ament_index\n'}
+[1.225222] (vision_detector) StdoutLine: {'line': b'creating /root/ros2_ws/install/vision_detector/share/ament_index/resource_index\n'}
+[1.225305] (vision_detector) StdoutLine: {'line': b'creating /root/ros2_ws/install/vision_detector/share/ament_index/resource_index/packages\n'}
+[1.225350] (vision_detector) StdoutLine: {'line': b'symbolically linking /root/ros2_ws/build/vision_detector/resource/vision_detector -> /root/ros2_ws/install/vision_detector/share/ament_index/resource_index/packages\n'}
+[1.225386] (vision_detector) StdoutLine: {'line': b'symbolically linking /root/ros2_ws/build/vision_detector/package.xml -> /root/ros2_ws/install/vision_detector/share/vision_detector\n'}
+[1.225929] (battery_failsafe) StdoutLine: {'line': b'running build_ext\n'}
+[1.225984] (telemetry_monitor) StdoutLine: {'line': b"reading manifest file 'telemetry_monitor.egg-info/SOURCES.txt'\n"}
+[1.226069] (battery_failsafe) StdoutLine: {'line': b'Creating /root/ros2_ws/install/battery_failsafe/lib/python3.12/site-packages/battery-failsafe.egg-link (link to .)\n'}
+[1.226472] (battery_failsafe) StdoutLine: {'line': b'\n'}
+[1.226618] (battery_failsafe) StdoutLine: {'line': b'Installed /root/ros2_ws/build/battery_failsafe\n'}
+[1.226658] (battery_failsafe) StdoutLine: {'line': b'running symlink_data\n'}
+[1.226834] (battery_failsafe) StdoutLine: {'line': b'creating /root/ros2_ws/install/battery_failsafe/share/ament_index\n'}
+[1.226937] (battery_failsafe) StdoutLine: {'line': b'creating /root/ros2_ws/install/battery_failsafe/share/ament_index/resource_index\n'}
+[1.227049] (battery_failsafe) StdoutLine: {'line': b'creating /root/ros2_ws/install/battery_failsafe/share/ament_index/resource_index/packages\n'}
+[1.227088] (battery_failsafe) StdoutLine: {'line': b'symbolically linking /root/ros2_ws/build/battery_failsafe/resource/battery_failsafe -> /root/ros2_ws/install/battery_failsafe/share/ament_index/resource_index/packages\n'}
+[1.227129] (battery_failsafe) StdoutLine: {'line': b'symbolically linking /root/ros2_ws/build/battery_failsafe/package.xml -> /root/ros2_ws/install/battery_failsafe/share/battery_failsafe\n'}
+[1.227169] (drone_connector) StdoutLine: {'line': b'running build_ext\n'}
+[1.227283] (telemetry_monitor) StdoutLine: {'line': b"writing manifest file 'telemetry_monitor.egg-info/SOURCES.txt'\n"}
+[1.227330] (drone_connector) StdoutLine: {'line': b'Creating /root/ros2_ws/install/drone_connector/lib/python3.12/site-packages/drone-connector.egg-link (link to .)\n'}
+[1.227425] (drone_connector) StdoutLine: {'line': b'Installing connector_node script to /root/ros2_ws/install/drone_connector/lib/drone_connector\n'}
+[1.227472] (drone_connector) StdoutLine: {'line': b'\n'}
+[1.227513] (drone_connector) StdoutLine: {'line': b'Installed /root/ros2_ws/build/drone_connector\n'}
+[1.227553] (drone_connector) StdoutLine: {'line': b'running symlink_data\n'}
+[1.227592] (drone_connector) StdoutLine: {'line': b'creating /root/ros2_ws/install/drone_connector/share/ament_index\n'}
+[1.227632] (drone_connector) StdoutLine: {'line': b'creating /root/ros2_ws/install/drone_connector/share/ament_index/resource_index\n'}
+[1.227707] (drone_connector) StdoutLine: {'line': b'creating /root/ros2_ws/install/drone_connector/share/ament_index/resource_index/packages\n'}
+[1.227794] (drone_connector) StdoutLine: {'line': b'symbolically linking /root/ros2_ws/build/drone_connector/resource/drone_connector -> /root/ros2_ws/install/drone_connector/share/ament_index/resource_index/packages\n'}
+[1.227834] (drone_connector) StdoutLine: {'line': b'symbolically linking /root/ros2_ws/build/drone_connector/package.xml -> /root/ros2_ws/install/drone_connector/share/drone_connector\n'}
+[1.237808] (telemetry_monitor) StdoutLine: {'line': b'running build_ext\n'}
+[1.237891] (telemetry_monitor) StdoutLine: {'line': b'Creating /root/ros2_ws/install/telemetry_monitor/lib/python3.12/site-packages/telemetry-monitor.egg-link (link to .)\n'}
+[1.238448] (telemetry_monitor) StdoutLine: {'line': b'\n'}
+[1.238495] (telemetry_monitor) StdoutLine: {'line': b'Installed /root/ros2_ws/build/telemetry_monitor\n'}
+[1.238530] (telemetry_monitor) StdoutLine: {'line': b'running symlink_data\n'}
+[1.238567] (telemetry_monitor) StdoutLine: {'line': b'creating /root/ros2_ws/install/telemetry_monitor/share/ament_index\n'}
+[1.238605] (telemetry_monitor) StdoutLine: {'line': b'creating /root/ros2_ws/install/telemetry_monitor/share/ament_index/resource_index\n'}
+[1.238681] (telemetry_monitor) StdoutLine: {'line': b'creating /root/ros2_ws/install/telemetry_monitor/share/ament_index/resource_index/packages\n'}
+[1.238714] (telemetry_monitor) StdoutLine: {'line': b'symbolically linking /root/ros2_ws/build/telemetry_monitor/resource/telemetry_monitor -> /root/ros2_ws/install/telemetry_monitor/share/ament_index/resource_index/packages\n'}
+[1.238756] (telemetry_monitor) StdoutLine: {'line': b'symbolically linking /root/ros2_ws/build/telemetry_monitor/package.xml -> /root/ros2_ws/install/telemetry_monitor/share/telemetry_monitor\n'}
+[1.245087] (video_viewer) CommandEnded: {'returncode': 0}
+[1.251677] (video_viewer) JobEnded: {'identifier': 'video_viewer', 'rc': 0}
+[1.252665] (mission_planner) CommandEnded: {'returncode': 0}
+[1.258936] (mission_planner) JobEnded: {'identifier': 'mission_planner', 'rc': 0}
+[1.259974] (vision_detector) CommandEnded: {'returncode': 0}
+[1.263751] (vision_detector) JobEnded: {'identifier': 'vision_detector', 'rc': 0}
+[1.264165] (battery_failsafe) CommandEnded: {'returncode': 0}
+[1.267643] (battery_failsafe) JobEnded: {'identifier': 'battery_failsafe', 'rc': 0}
+[1.267897] (drone_connector) CommandEnded: {'returncode': 0}
+[1.271069] (drone_connector) JobEnded: {'identifier': 'drone_connector', 'rc': 0}
+[1.271849] (telemetry_monitor) CommandEnded: {'returncode': 0}
+[1.275482] (telemetry_monitor) JobEnded: {'identifier': 'telemetry_monitor', 'rc': 0}
+[1.275824] (-) EventReactorShutdown: {}

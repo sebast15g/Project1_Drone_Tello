@@ -1,0 +1,17 @@
+[1.082s] Invoking command in '/root/ros2_ws/build/video_viewer': PYTHONPATH=/root/ros2_ws/build/video_viewer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/video_viewer/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /root/ros2_ws/build/video_viewer/build --no-deps symlink_data
+[1.298s] running develop
+[1.415s] running egg_info
+[1.425s] writing video_viewer.egg-info/PKG-INFO
+[1.425s] writing dependency_links to video_viewer.egg-info/dependency_links.txt
+[1.425s] writing entry points to video_viewer.egg-info/entry_points.txt
+[1.425s] writing requirements to video_viewer.egg-info/requires.txt
+[1.425s] writing top-level names to video_viewer.egg-info/top_level.txt
+[1.447s] reading manifest file 'video_viewer.egg-info/SOURCES.txt'
+[1.448s] writing manifest file 'video_viewer.egg-info/SOURCES.txt'
+[1.460s] running build_ext
+[1.460s] Creating /root/ros2_ws/install/video_viewer/lib/python3.12/site-packages/video-viewer.egg-link (link to .)
+[1.460s] Installing video_viewer script to /root/ros2_ws/install/video_viewer/lib/video_viewer
+[1.460s] 
+[1.461s] Installed /root/ros2_ws/build/video_viewer
+[1.461s] running symlink_data
+[1.502s] Invoked command in '/root/ros2_ws/build/video_viewer' returned '0': PYTHONPATH=/root/ros2_ws/build/video_viewer/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/video_viewer/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /root/ros2_ws/build/video_viewer/build --no-deps symlink_data

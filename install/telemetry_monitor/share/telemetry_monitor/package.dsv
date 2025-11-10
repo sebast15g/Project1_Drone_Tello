@@ -1,0 +1,9 @@
+source;share/telemetry_monitor/hook/pythonpath.ps1
+source;share/telemetry_monitor/hook/pythonpath.dsv
+source;share/telemetry_monitor/hook/pythonpath.sh
+source;share/telemetry_monitor/hook/ament_prefix_path.ps1
+source;share/telemetry_monitor/hook/ament_prefix_path.dsv
+source;share/telemetry_monitor/hook/ament_prefix_path.sh
+source;../../build/telemetry_monitor/share/telemetry_monitor/hook/pythonpath_develop.ps1
+source;../../build/telemetry_monitor/share/telemetry_monitor/hook/pythonpath_develop.dsv
+source;../../build/telemetry_monitor/share/telemetry_monitor/hook/pythonpath_develop.sh

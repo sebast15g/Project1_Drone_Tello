@@ -1,0 +1,2 @@
+[console_scripts]
+drone_connector = drone_connector.connector_node:main

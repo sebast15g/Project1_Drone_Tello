@@ -1,0 +1,2 @@
+[console_scripts]
+monitor_node = telemetry_monitor.monitor_node:main

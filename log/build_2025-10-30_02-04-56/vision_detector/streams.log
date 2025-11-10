@@ -1,0 +1,22 @@
+[0.885s] Invoking command in '/root/ros2_ws/build/vision_detector': PYTHONPATH=/root/ros2_ws/build/vision_detector/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/vision_detector/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /root/ros2_ws/build/vision_detector/build --no-deps symlink_data
+[1.075s] running develop
+[1.173s] running egg_info
+[1.173s] creating vision_detector.egg-info
+[1.182s] writing vision_detector.egg-info/PKG-INFO
+[1.182s] writing dependency_links to vision_detector.egg-info/dependency_links.txt
+[1.182s] writing requirements to vision_detector.egg-info/requires.txt
+[1.182s] writing top-level names to vision_detector.egg-info/top_level.txt
+[1.182s] writing manifest file 'vision_detector.egg-info/SOURCES.txt'
+[1.201s] reading manifest file 'vision_detector.egg-info/SOURCES.txt'
+[1.202s] writing manifest file 'vision_detector.egg-info/SOURCES.txt'
+[1.212s] running build_ext
+[1.212s] Creating /root/ros2_ws/install/vision_detector/lib/python3.12/site-packages/vision-detector.egg-link (link to .)
+[1.213s] 
+[1.213s] Installed /root/ros2_ws/build/vision_detector
+[1.213s] running symlink_data
+[1.213s] creating /root/ros2_ws/install/vision_detector/share/ament_index
+[1.213s] creating /root/ros2_ws/install/vision_detector/share/ament_index/resource_index
+[1.213s] creating /root/ros2_ws/install/vision_detector/share/ament_index/resource_index/packages
+[1.213s] symbolically linking /root/ros2_ws/build/vision_detector/resource/vision_detector -> /root/ros2_ws/install/vision_detector/share/ament_index/resource_index/packages
+[1.213s] symbolically linking /root/ros2_ws/build/vision_detector/package.xml -> /root/ros2_ws/install/vision_detector/share/vision_detector
+[1.248s] Invoked command in '/root/ros2_ws/build/vision_detector' returned '0': PYTHONPATH=/root/ros2_ws/build/vision_detector/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/vision_detector/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /root/ros2_ws/build/vision_detector/build --no-deps symlink_data

@@ -1,0 +1,14 @@
+package.xml
+setup.cfg
+setup.py
+object_detector/__init__.py
+object_detector/object_detector (copia).py
+object_detector/object_detector.py
+object_detector.egg-info/PKG-INFO
+object_detector.egg-info/SOURCES.txt
+object_detector.egg-info/dependency_links.txt
+object_detector.egg-info/entry_points.txt
+object_detector.egg-info/requires.txt
+object_detector.egg-info/top_level.txt
+object_detector.egg-info/zip-safe
+resource/object_detector

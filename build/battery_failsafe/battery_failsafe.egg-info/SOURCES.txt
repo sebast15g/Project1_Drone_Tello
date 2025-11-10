@@ -1,0 +1,13 @@
+package.xml
+setup.cfg
+setup.py
+battery_failsafe/__init__.py
+battery_failsafe/battery_failsafe_node.py
+battery_failsafe.egg-info/PKG-INFO
+battery_failsafe.egg-info/SOURCES.txt
+battery_failsafe.egg-info/dependency_links.txt
+battery_failsafe.egg-info/entry_points.txt
+battery_failsafe.egg-info/requires.txt
+battery_failsafe.egg-info/top_level.txt
+battery_failsafe.egg-info/zip-safe
+resource/battery_failsafe

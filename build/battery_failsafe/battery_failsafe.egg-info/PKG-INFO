@@ -1,0 +1,7 @@
+Metadata-Version: 2.1
+Name: battery-failsafe
+Version: 0.0.1
+Summary: Nodo de seguridad para aterrizaje automático por batería baja del dron Tello.
+Maintainer: israel
+Maintainer-email: israel@example.com
+License: MIT

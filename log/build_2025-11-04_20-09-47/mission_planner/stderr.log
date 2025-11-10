@@ -1,0 +1,2 @@
+/usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for video-viewer 0.0.0 (/root/ros2_ws/build/video_viewer)
+  self.local_index = Environment(self.shadow_path + sys.path)

@@ -1,0 +1,17 @@
+[0.823s] Invoking command in '/root/ros2_ws/build/mission_planner': PYTHONPATH=/root/ros2_ws/build/mission_planner/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/mission_planner/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /root/ros2_ws/build/mission_planner/build --no-deps symlink_data
+[1.010s] running develop
+[1.107s] running egg_info
+[1.116s] writing mission_planner.egg-info/PKG-INFO
+[1.116s] writing dependency_links to mission_planner.egg-info/dependency_links.txt
+[1.116s] writing entry points to mission_planner.egg-info/entry_points.txt
+[1.116s] writing requirements to mission_planner.egg-info/requires.txt
+[1.116s] writing top-level names to mission_planner.egg-info/top_level.txt
+[1.135s] reading manifest file 'mission_planner.egg-info/SOURCES.txt'
+[1.135s] writing manifest file 'mission_planner.egg-info/SOURCES.txt'
+[1.145s] running build_ext
+[1.145s] Creating /root/ros2_ws/install/mission_planner/lib/python3.12/site-packages/mission-planner.egg-link (link to .)
+[1.146s] Installing mission_planner_node script to /root/ros2_ws/install/mission_planner/lib/mission_planner
+[1.146s] 
+[1.146s] Installed /root/ros2_ws/build/mission_planner
+[1.146s] running symlink_data
+[1.174s] Invoked command in '/root/ros2_ws/build/mission_planner' returned '0': PYTHONPATH=/root/ros2_ws/build/mission_planner/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/mission_planner/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /root/ros2_ws/build/mission_planner/build --no-deps symlink_data

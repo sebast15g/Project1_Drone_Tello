@@ -1,0 +1,8 @@
+Metadata-Version: 2.1
+Name: driver-tello
+Version: 0.1.0
+Summary: ROS2 driver/gateway para DJI Tello: publica video y telemetría y expone servicios de control.
+Maintainer: israel
+Maintainer-email: you@example.com
+License: Apache-2.0
+Provides-Extra: test

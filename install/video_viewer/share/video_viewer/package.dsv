@@ -1,0 +1,9 @@
+source;share/video_viewer/hook/pythonpath.ps1
+source;share/video_viewer/hook/pythonpath.dsv
+source;share/video_viewer/hook/pythonpath.sh
+source;share/video_viewer/hook/ament_prefix_path.ps1
+source;share/video_viewer/hook/ament_prefix_path.dsv
+source;share/video_viewer/hook/ament_prefix_path.sh
+source;../../build/video_viewer/share/video_viewer/hook/pythonpath_develop.ps1
+source;../../build/video_viewer/share/video_viewer/hook/pythonpath_develop.dsv
+source;../../build/video_viewer/share/video_viewer/hook/pythonpath_develop.sh

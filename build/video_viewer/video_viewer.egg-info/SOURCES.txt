@@ -1,0 +1,14 @@
+package.xml
+setup.cfg
+setup.py
+resource/video_viewer
+video_viewer/__init__.py
+video_viewer/viewer_node (copia).py
+video_viewer/viewer_node.py
+video_viewer.egg-info/PKG-INFO
+video_viewer.egg-info/SOURCES.txt
+video_viewer.egg-info/dependency_links.txt
+video_viewer.egg-info/entry_points.txt
+video_viewer.egg-info/requires.txt
+video_viewer.egg-info/top_level.txt
+video_viewer.egg-info/zip-safe

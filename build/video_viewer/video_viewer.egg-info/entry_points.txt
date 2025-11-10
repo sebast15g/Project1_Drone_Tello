@@ -1,0 +1,2 @@
+[console_scripts]
+video_viewer = video_viewer.viewer_node:main

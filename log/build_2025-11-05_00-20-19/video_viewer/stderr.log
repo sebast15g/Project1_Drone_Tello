@@ -1,0 +1,2 @@
+/usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for mission-planner [unknown version] (/root/ros2_ws/build/mission_planner)
+  self.local_index = Environment(self.shadow_path + sys.path)

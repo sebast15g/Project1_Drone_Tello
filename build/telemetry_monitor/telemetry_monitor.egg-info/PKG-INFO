@@ -1,0 +1,9 @@
+Metadata-Version: 2.1
+Name: telemetry-monitor
+Version: 0.1.0
+Summary: Telemetry monitor node for Tello project.
+Author: Israel
+Author-email: you@example.com
+Maintainer: Israel
+Maintainer-email: you@example.com
+License: MIT

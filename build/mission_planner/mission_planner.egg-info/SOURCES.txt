@@ -1,0 +1,14 @@
+package.xml
+setup.cfg
+setup.py
+mission_planner/__init__.py
+mission_planner/mission_planner_node (copia).py
+mission_planner/mission_planner_node.py
+mission_planner.egg-info/PKG-INFO
+mission_planner.egg-info/SOURCES.txt
+mission_planner.egg-info/dependency_links.txt
+mission_planner.egg-info/entry_points.txt
+mission_planner.egg-info/requires.txt
+mission_planner.egg-info/top_level.txt
+mission_planner.egg-info/zip-safe
+resource/mission_planner

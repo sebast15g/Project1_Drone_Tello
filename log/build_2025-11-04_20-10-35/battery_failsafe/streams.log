@@ -1,0 +1,17 @@
+[1.112s] Invoking command in '/root/ros2_ws/build/battery_failsafe': PYTHONPATH=/root/ros2_ws/build/battery_failsafe/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/battery_failsafe/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /root/ros2_ws/build/battery_failsafe/build --no-deps symlink_data
+[1.322s] running develop
+[1.438s] running egg_info
+[1.447s] writing battery_failsafe.egg-info/PKG-INFO
+[1.448s] writing dependency_links to battery_failsafe.egg-info/dependency_links.txt
+[1.448s] writing entry points to battery_failsafe.egg-info/entry_points.txt
+[1.448s] writing requirements to battery_failsafe.egg-info/requires.txt
+[1.448s] writing top-level names to battery_failsafe.egg-info/top_level.txt
+[1.469s] reading manifest file 'battery_failsafe.egg-info/SOURCES.txt'
+[1.470s] writing manifest file 'battery_failsafe.egg-info/SOURCES.txt'
+[1.482s] running build_ext
+[1.482s] Creating /root/ros2_ws/install/battery_failsafe/lib/python3.12/site-packages/battery-failsafe.egg-link (link to .)
+[1.482s] Installing battery_failsafe_node script to /root/ros2_ws/install/battery_failsafe/lib/battery_failsafe
+[1.482s] 
+[1.483s] Installed /root/ros2_ws/build/battery_failsafe
+[1.483s] running symlink_data
+[1.522s] Invoked command in '/root/ros2_ws/build/battery_failsafe' returned '0': PYTHONPATH=/root/ros2_ws/build/battery_failsafe/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/ros2_ws/install/battery_failsafe/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /root/ros2_ws/build/battery_failsafe/build --no-deps symlink_data

@@ -1,0 +1,13 @@
+package.xml
+setup.cfg
+setup.py
+resource/telemetry_monitor
+telemetry_monitor/__init__.py
+telemetry_monitor/monitor_node.py
+telemetry_monitor.egg-info/PKG-INFO
+telemetry_monitor.egg-info/SOURCES.txt
+telemetry_monitor.egg-info/dependency_links.txt
+telemetry_monitor.egg-info/entry_points.txt
+telemetry_monitor.egg-info/requires.txt
+telemetry_monitor.egg-info/top_level.txt
+telemetry_monitor.egg-info/zip-safe

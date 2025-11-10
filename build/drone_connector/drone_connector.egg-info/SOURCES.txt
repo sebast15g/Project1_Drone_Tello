@@ -1,0 +1,13 @@
+package.xml
+setup.cfg
+setup.py
+drone_connector/__init__.py
+drone_connector/connector_node.py
+drone_connector.egg-info/PKG-INFO
+drone_connector.egg-info/SOURCES.txt
+drone_connector.egg-info/dependency_links.txt
+drone_connector.egg-info/entry_points.txt
+drone_connector.egg-info/requires.txt
+drone_connector.egg-info/top_level.txt
+drone_connector.egg-info/zip-safe
+resource/drone_connector

@@ -1,0 +1,7 @@
+Metadata-Version: 2.1
+Name: mission-planner
+Version: 0.1.0
+Summary: Mission Planner node for autonomous simple sequence.
+Maintainer: Tu Nombre
+Maintainer-email: tu@email.com
+License: Apache-2.0
