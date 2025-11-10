@@ -32,36 +32,20 @@ def _opengl_cpu_safety():
 
 
 class ObjectDetector(Node):
-    """
-    Nodo 6: object_detector
-
-    Suscribe:
-      /tello/image_raw/compressed (CompressedImage) ← Driver [BEST_EFFORT, depth=1]
-      /tello/connection_status    (Bool)            ← Connector [RELIABLE + TL]
-      /tello/stream/state         (String)          ← Driver    [BEST_EFFORT]
-
-    Publica:
-      /objects/boxes_red          (Int32MultiArray) → Viewer    [RELIABLE + TL]
-      /objects/boxes_black        (Int32MultiArray) → Viewer    [RELIABLE + TL]
-      /objects/red_count          (Int32)           → Viewer    [RELIABLE + TL]
-      /objects/black_count        (Int32)           → Viewer    [RELIABLE + TL]
-      /objects/red_black_count    (Int32)           → Viewer    [RELIABLE + TL]  (total, compat)
-      /object_detector/status     (String)          → Logs      [RELIABLE + TL]
-      /tello/image_annotated      (Image, opcional) → Viewer    [BEST_EFFORT, depth=1]
-    """
+    """Nodo de deteccion HSV que genera cajas y conteos para el visor."""
 
     def __init__(self):
         _opengl_cpu_safety()
         super().__init__('object_detector')
 
-        # ---------------- PARÁMETROS ----------------
+        # Parametros de configuracion general
         self.declare_parameter('stream_timeout_sec', 3.0)
         self.declare_parameter('frame_timeout_sec', 3.0)
         self.declare_parameter('max_fps', 30.0)
         self.declare_parameter('verbose', True)
 
         self.declare_parameter('publish_annotated', False)   # OFF: viewer dibuja boxes
-        self.declare_parameter('display_overlay', True)      # sólo afecta anotado opcional
+        self.declare_parameter('display_overlay', True)      # solo afecta imagen anotada
         self.declare_parameter('input_color_order', 'rgb')
 
         self.declare_parameter('blur_ksize', 3)
@@ -106,12 +90,12 @@ class ObjectDetector(Node):
         if self.input_color_order not in ('bgr', 'rgb'):
             self.input_color_order = 'bgr'
 
-        # ---------------- QoS ----------------
+        # Definicion de perfiles QoS para imagen y estado
         qos_img = QoSProfile(reliability=ReliabilityPolicy.BEST_EFFORT, history=HistoryPolicy.KEEP_LAST, depth=1)
         qos_status = QoSProfile(reliability=ReliabilityPolicy.RELIABLE, history=HistoryPolicy.KEEP_LAST, depth=1,
                                 durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
-        # ---------------- PUB/SUB ----------------
+        # Creacion de publishers y suscripciones
         self.bridge = CvBridge()
 
         self.sub_image_in = self.create_subscription(
@@ -125,21 +109,21 @@ class ObjectDetector(Node):
         self.sub_conn = self.create_subscription(Bool, '/tello/connection_status', self._cb_connection, qos_status)
         self.sub_stream = self.create_subscription(String, '/tello/stream/state', self._cb_stream_state, qos_img)
 
-        # NUEVOS publishers de boxes y conteos separados
+        # Publicadores de cajas y conteos separados por color
         self.pub_boxes_red   = self.create_publisher(Int32MultiArray, '/objects/boxes_red', qos_status)
         self.pub_boxes_black = self.create_publisher(Int32MultiArray, '/objects/boxes_black', qos_status)
         self.pub_count_red   = self.create_publisher(Int32, '/objects/red_count', qos_status)
         self.pub_count_black = self.create_publisher(Int32, '/objects/black_count', qos_status)
 
-        # Compatibilidad: total
+        # Publicador de compatibilidad con total combinado
         self.pub_count_total = self.create_publisher(Int32, '/objects/red_black_count', qos_status)
 
-        # Anotado opcional
+        # Publicador opcional de imagen anotada
         self.pub_annot = None
         if self.publish_annotated:
             self.pub_annot = self.create_publisher(Image, '/tello/image_annotated', qos_img)
 
-        # ---------------- ESTADO ----------------
+        # Variables de estado para control de tiempos
         self.connected: bool = False
         self.last_stream_heartbeat: Optional[float] = None
         self.stream_timeout = float(self.get_parameter('stream_timeout_sec').value)
@@ -199,7 +183,7 @@ class ObjectDetector(Node):
         self._latest_stamp_sec: float = 0.0
         self._last_frame_rx_sec: float = 0.0
 
-        # Hilo
+        # Lanzamiento del hilo de procesamiento
         self._stop_evt = threading.Event()
         self._worker = threading.Thread(target=self._process_loop, name='object_detector_loop', daemon=True)
         self._worker.start()
@@ -215,7 +199,7 @@ class ObjectDetector(Node):
             f"stream_timeout={self.stream_timeout:.1f}s | publish_annotated={self.publish_annotated}"
         )
 
-    # ----------------- LOG THROTTLED -----------------
+    # Utilidades para limitar los mensajes de log
     def _log_throttled(self, level: str, key: str, msg: str, period: float = None):
         period = self._log_default_period if period is None else period
         now = time.time()
@@ -227,7 +211,7 @@ class ObjectDetector(Node):
             except Exception:
                 self.get_logger().info(msg)
 
-    # ----------------- CALLBACKS -----------------
+    # Callbacks de ROS para recibir datos
     def _cb_image_comp(self, msg: CompressedImage):
         try:
             img = self.bridge.compressed_imgmsg_to_cv2(msg, desired_encoding='bgr8')
@@ -255,7 +239,7 @@ class ObjectDetector(Node):
     def _cb_stream_state(self, msg: String):
         self.last_stream_heartbeat = time.time()
 
-    # ----------------- LOOP DE PROCESO -----------------
+    # Bucle principal de procesamiento de imagenes
     def _process_loop(self):
         last_pub_t = 0.0
         while not self._stop_evt.is_set() and rclpy.ok():
@@ -293,7 +277,7 @@ class ObjectDetector(Node):
                 time.sleep(0.005)
                 continue
 
-            # --- Detección ---
+            # Etapa de deteccion por color
             n_red, n_black, boxes_red, boxes_black, annotated = self._detect(frame)
 
             # Publicar conteos
@@ -328,7 +312,7 @@ class ObjectDetector(Node):
             except Exception as e:
                 self.get_logger().warn(f"pub boxes_black: {e}")
 
-            # Publicación anotada (opcional)
+            # Publicacion de imagen anotada si esta habilitada
             if self.publish_annotated and (annotated is not None) and (self.pub_annot is not None):
                 try:
                     out_msg = self.bridge.cv2_to_imgmsg(annotated, encoding='bgr8')
@@ -340,7 +324,7 @@ class ObjectDetector(Node):
 
             self._publish_status_once("processing")
 
-    # ----------------- DETECCIÓN -----------------
+    # Procesamiento de mascaras y generacion de cajas
     def _detect(self, bgr: np.ndarray):
         img = bgr
         if self.blur_ksize >= 3 and (self.blur_ksize % 2 == 1):
@@ -365,17 +349,17 @@ class ObjectDetector(Node):
             except Exception:
                 pass
 
-        # Máscaras rojo
+        # Mascaras para objetivos rojos
         mask_r1 = cv2.inRange(hsv, self.lower_red1, self.upper_red1)
         mask_r2 = cv2.inRange(hsv, self.lower_red2, self.upper_red2)
         mask_red = cv2.bitwise_or(mask_r1, mask_r2)
         mask_orange = cv2.inRange(hsv, self.orange_lo, self.orange_hi)
         mask_red = cv2.bitwise_and(mask_red, cv2.bitwise_not(mask_orange))
 
-        # Máscara negro
+        # Mascara para objetivos negros
         mask_black = cv2.inRange(hsv, self.lower_black, self.upper_black)
 
-        # Morfología
+        # Operaciones morfologicas para limpiar las mascaras
         if self.morph_open_ksize >= 3:
             kopen = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (self.morph_open_ksize, self.morph_open_ksize))
             if self.open_iters > 0:
@@ -437,7 +421,7 @@ class ObjectDetector(Node):
             count += 1
         return count, acc
 
-    # ----------------- ESTADO -----------------
+    # Publicacion del estado del detector
     def _publish_status(self, s: str):
         try:
             self.pub_status.publish(String(data=s))
@@ -449,7 +433,7 @@ class ObjectDetector(Node):
     def _publish_status_once(self, s: str):
         self._publish_status(s)
 
-    # ----------------- SHUTDOWN -----------------
+    # Apagado ordenado del hilo de procesamiento
     def destroy_node(self):
         self._stop_evt.set()
         try:
