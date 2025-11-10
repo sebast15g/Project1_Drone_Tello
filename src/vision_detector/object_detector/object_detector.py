@@ -14,7 +14,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy, DurabilityPolicy
 
-from std_msgs.msg import Bool, String, Int32, Int32MultiArray, MultiArrayDimension
+from std_msgs.msg import Bool, String, Int32, Int32MultiArray, MultiArrayDimension, Header
 from sensor_msgs.msg import Image, CompressedImage
 from cv_bridge import CvBridge
 
@@ -99,8 +99,6 @@ class ObjectDetector(Node):
         self.declare_parameter('black_s_max', 65)
         self.declare_parameter('black_v_max', 60)
 
-        self.declare_parameter('use_compressed_input', True)
-        self.use_compressed = bool(self.get_parameter('use_compressed_input').value)
         self.publish_annotated = bool(self.get_parameter('publish_annotated').value)
         self.display_overlay = bool(self.get_parameter('display_overlay').value)
 
@@ -116,14 +114,13 @@ class ObjectDetector(Node):
         # ---------------- PUB/SUB ----------------
         self.bridge = CvBridge()
 
-        if self.use_compressed:
-            self.sub_image_in = self.create_subscription(CompressedImage, '/tello/image_raw/compressed', self._cb_image_comp, qos_img)
-            self._input_is_compressed = True
-            self.get_logger().info("[object_detector] usando /tello/image_raw/compressed (JPEG)")
-        else:
-            self.sub_image_in = self.create_subscription(Image, '/tello/image_raw', self._cb_image_raw, qos_img)
-            self._input_is_compressed = False
-            self.get_logger().info("[object_detector] usando /tello/image_raw (RAW)")
+        self.sub_image_in = self.create_subscription(
+            CompressedImage,
+            '/tello/image_raw/compressed',
+            self._cb_image_comp,
+            qos_img,
+        )
+        self.get_logger().info("[object_detector] usando /tello/image_raw/compressed (JPEG)")
 
         self.sub_conn = self.create_subscription(Bool, '/tello/connection_status', self._cb_connection, qos_status)
         self.sub_stream = self.create_subscription(String, '/tello/stream/state', self._cb_stream_state, qos_img)
@@ -231,21 +228,6 @@ class ObjectDetector(Node):
                 self.get_logger().info(msg)
 
     # ----------------- CALLBACKS -----------------
-    def _cb_image_raw(self, msg: Image):
-        try:
-            img = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
-        except Exception as e:
-            self.get_logger().warn(f"cv_bridge raw: {e}")
-            return
-        now_sec = self.get_clock().now().nanoseconds * 1e-9
-        stamp = msg.header.stamp
-        stamp_sec = (float(stamp.sec) + stamp.nanosec * 1e-9) if (stamp.sec or stamp.nanosec) else 0.0
-        with self._lock:
-            self._latest_frame = img
-            self._latest_header = msg.header
-            self._latest_stamp_sec = stamp_sec
-            self._last_frame_rx_sec = now_sec
-
     def _cb_image_comp(self, msg: CompressedImage):
         try:
             img = self.bridge.compressed_imgmsg_to_cv2(msg, desired_encoding='bgr8')
@@ -260,7 +242,6 @@ class ObjectDetector(Node):
             if getattr(msg, "header", None):
                 self._latest_header = msg.header
             else:
-                from std_msgs.msg import Header
                 h = Header()
                 h.stamp = self.get_clock().now().to_msg()
                 h.frame_id = "tello_camera"
